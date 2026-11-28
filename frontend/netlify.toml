@@ -1,15 +1,35 @@
-# In the Netlify site settings, set "Base directory" to `frontend`.
-# Gateway URL and Google client ID are set as Netlify environment variables
+# Netlify settings. In the Netlify site, set "Base directory" to `frontend`.
+# The gateway URL and Google client ID are set as site environment variables
 # (VITE_API_BASE_URL, VITE_GOOGLE_CLIENT_ID); they are public values, not secrets.
+# Never add a secret here or as a VITE_* variable: Vite embeds every VITE_* value in the
+# browser bundle, and `node scripts/checkDist.mjs` fails the build output if it finds one.
 
 [build]
-  command = "npm run build"
+  command = "npm run build && node scripts/checkDist.mjs dist"
   publish = "dist"
 
 [build.environment]
   NODE_VERSION = "22"
 
+# Single-page app: serve index.html for client-side routes (deep links and reloads).
+# Files that exist, such as /assets/*, are served as they are because force is false.
 [[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
+
+# Fingerprinted build files never change, so browsers may cache them for a year.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Conservative headers for every page. A Content-Security-Policy is deliberately not set
+# here yet: it must allow Google Identity Services and the gateway origin, and it is added
+# only after it has been tried against the real sign-in on the deployed site.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
