@@ -48,3 +48,5 @@ jobs:
         env:
           VITE_API_BASE_URL: https://gateway.example.invalid
           VITE_GOOGLE_CLIENT_ID: ci-placeholder.apps.googleusercontent.com
+      - name: Check production assets for credentials
+        run: node scripts/checkDist.mjs dist --expect-api-url https://gateway.example.invalid

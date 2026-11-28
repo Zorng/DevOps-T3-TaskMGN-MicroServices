@@ -1,6 +1,6 @@
 # Frontend
 
-Status: framework and test pipeline in place (#46), gateway API client and Google sign-in (#47), workspace, membership and invitation screens (#48), and board screens (#49), task screens (#50), comments with mentions (#51), and notifications (#52). Deployment verification (#53) follows.
+Status: framework and test pipeline in place (#46), gateway API client and Google sign-in (#47), workspace, membership and invitation screens (#48), and board screens (#49), task screens (#50), comments with mentions (#51), notifications (#52), and Netlify deployment with live verification (#53). The live checks are recorded in [`docs/frontend-deployment-verification.md`](../docs/frontend-deployment-verification.md); mocked tests alone do not establish live integration.
 
 The web app implements the screens and journeys in the [product specification](../docs/product-specification.md) against the gateway's [REST contracts](../api_contracts/README.md). It calls the public gateway (`/api/v1/...`) only. It never calls private service APIs, the message broker, or a database, and no backend credentials or private service keys belong in this directory.
 
@@ -64,11 +64,15 @@ Implemented (#52), described in [Notifications](#notifications):
 
 - Notification list with unread count, unread-only filter, cursor pagination, manual refresh and individual mark-as-read; links to the invitation or task they concern.
 
+Implemented (#53), described in [Netlify deployment](#netlify-deployment) and [Live verification](#live-verification):
+
+- Netlify build, deep-link rewrite and headers; a build-output check for credentials; a read-only script that checks a deployed site and the gateway CORS; and the manual two-user journey.
+
 Not yet implemented (later sub-issues):
 
 | Area | Sub-issue |
 | --- | --- |
-| Netlify deployment and verification of the complete user journey against the real gateway | #53 |
+| Frontend styling, layout and responsive design | #82 |
 
 Drag-and-drop task moves and automatic notification polling are optional features and are not required by the project scope.
 
@@ -222,15 +226,59 @@ Components: `NotificationsPage` lives in `src/notifications/` next to `notificat
 
 ## Continuous integration
 
-`.github/workflows/frontend.yml` runs on pull requests, pushes to `main`, and manual dispatch. It installs locked dependencies with `npm ci`, type-checks, runs the tests, uploads `test-results/` as a build artifact (even when tests fail), and runs the production build with placeholder public values. Any failing step fails the job, and a run with no tests fails.
+`.github/workflows/frontend.yml` runs on pull requests, pushes to `main`, and manual dispatch. It installs locked dependencies with `npm ci`, type-checks, runs the tests, uploads `test-results/` as a build artifact (even when tests fail), runs the production build with placeholder public values, and then scans the build output with `scripts/checkDist.mjs`. Any failing step fails the job, and a run with no tests fails.
 
 ## Netlify deployment
 
-`netlify.toml` defines the build command (`npm run build`), publish directory (`dist`), Node version, and the single-page-app rewrite. In the Netlify site settings:
+`netlify.toml` defines the build, the output, the single-page-app rewrite and a few safe headers:
+
+- Build command `npm run build && node scripts/checkDist.mjs dist`, publish directory `dist`, Node 22.
+- `/*` is rewritten to `/index.html` with status 200, so a reload or a pasted link to `/workspaces/...` serves the app. Files that exist (such as `/assets/*`) are served as they are.
+- `/assets/*` is cached for a year (the file names carry a content hash). Every page sends `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and `X-Frame-Options: DENY`.
+- No `Content-Security-Policy` is set yet. It has to allow Google Identity Services and the gateway origin, so it should be added only after it has been tried against the real sign-in.
+
+In the Netlify site settings:
 
 1. Set the base directory to `frontend`.
-2. Define `VITE_API_BASE_URL` (the public HTTPS gateway URL) and `VITE_GOOGLE_CLIENT_ID`.
-3. Add the resulting site URL to the gateway CORS allowlist and to the Google OAuth client's authorized JavaScript origins.
+2. Define `VITE_API_BASE_URL` (the public HTTPS gateway URL, no trailing slash) and `VITE_GOOGLE_CLIENT_ID`. These are the only settings; both are public. If `VITE_API_BASE_URL` is missing, the build silently uses `http://localhost:8080`, which cannot work for a visitor, so check the value after the first deploy.
+3. Give Gateway & Infrastructure the exact site origin (for example `https://your-site.netlify.app`: https, no path, no trailing slash). They set it in `CORS_ALLOWED_ORIGINS` (gateway) and `IDENTITY_ALLOWED_ORIGINS` (Identity); on the Oracle deployment both come from the `frontend_origin` Terraform variable, and the gateway or VM must be updated afterwards. Add the same origin to the Google OAuth client's authorized JavaScript origins. Deploy previews have different origins; they are not allowed unless you add them too.
+
+### Checking the build output for credentials
+
+```sh
+npm run build
+node scripts/checkDist.mjs dist --expect-api-url https://gateway.example
+```
+
+It scans every text file in `dist/` and fails on private keys, Google client secrets, `client_secret`, the `X-Service-Key` header name, AWS keys, signed tokens, database or broker URLs with a password, the mock service worker, and `.env` files. It prints the file and the rule, never the matched text. With `--expect-api-url` it also fails if the bundle does not contain the gateway URL you meant to ship. The same check runs in Netlify's build and in CI after the production build.
+
+### Checking a deployed site and the gateway
+
+```sh
+node scripts/verifyDeployment.mjs --site https://your-site.netlify.app --api https://gateway.example
+```
+
+This is read-only and sends no credentials. It checks HTTPS, that the home page and five deep links serve the app, that the script bundle loads, and the gateway CORS as a browser on that origin sees it: preflights on the routes the app calls (sign-in, `GET /me`, a create with `Idempotency-Key`, an update and a delete with `If-Match`; the gateway lists only the methods of the route it was asked about), refusal of an unknown origin (403 `ORIGIN_NOT_ALLOWED`), a readable 401 for an unauthenticated request, and that `ETag` (required, the client reads it for `If-Match`), `X-Request-ID`, `Retry-After` and `Vary: Origin` are present. It exits with 1 if any check fails; warnings do not fail it. It cannot check Google sign-in or anything that needs an account, which is what the journey below is for.
+
+## Live verification
+
+The automated tests use a mocked gateway. They show the screens follow the contract; they do not show that the real services, the gateway CORS, Google, and Netlify work together. After every deploy that changes behavior, run the checks below and record the actual results in [`docs/frontend-deployment-verification.md`](../docs/frontend-deployment-verification.md).
+
+Prepare: the deployed site, two Google accounts (A and B) that are test users of the Google project, and B must have signed in once so invitations can find B by exact email. Use a private window per account.
+
+1. **Automated checks.** Run `node scripts/verifyDeployment.mjs ...` as above. Everything must pass.
+2. **Origin, sign-in, expiry and routes (account A).** Sign-in works on the Netlify origin without a Google origin error. The home page shows the profile. Reload a deep link (for example the workspace page): the app asks for sign-in and returns to the same page afterwards. Sign out, then press the browser's Back button: protected pages are not shown. When the session expires (or the token is rejected), the app returns to sign-in without showing stale data.
+3. **Workspace and boards (A).** Create a workspace, create two boards, rename one. Optionally create boards up to five and confirm a sixth is refused with the limit message.
+4. **Invitation (A, then B).** A invites B by email. B opens Notifications, sees the invitation notification, opens the invitation, goes to `/invitations` and accepts. B now sees the workspace as a member, A sees B in the member list.
+5. **Task flow (A).** Create a task in the first board, assign B, set dates, move it to the second board.
+6. **Comment and mention (A).** Comment on the task, mentioning B with the member picker.
+7. **Notifications (B).** Refresh Notifications: assignment and mention notifications appear, the unread count matches. Open the task from a notification, mark one read, confirm the count drops, and the unread-only filter hides it.
+8. **Restrictions.** B (member) sees no rename, delete or invite controls and cannot delete the workspace; a direct URL for an owner action is refused with a clear message. B cannot delete a board that A owns.
+9. **Revoked access.** A removes B. B reloads the workspace or task URL and sees "not available", not data. B's old notification still opens but shows the target as unavailable.
+10. **Deleted targets.** A deletes the task; a stale link shows "not available". Delete the board and workspace likewise.
+11. **Recoverable errors.** With the gateway or a service stopped (ask the owner, or use the local stack), a page shows a temporary-unavailable message with "Try again", and works again when the service returns. A stale-version edit (two tabs) shows the conflict message and the latest data.
+
+Record each step as pass, fail or not run, with the date, the deployed origin and gateway URL, and a short note. Do not paste tokens, cookies, emails or screenshots that show them; use "account A" and "account B".
 
 ## Layout
 
@@ -238,7 +286,8 @@ Components: `NotificationsPage` lives in `src/notifications/` next to `notificat
 frontend/
   index.html            Vite entry page
   vite.config.ts        build, dev server, and test configuration
-  netlify.toml          Netlify build settings
+  netlify.toml          Netlify build, rewrite and headers
+  scripts/              checkDist.mjs (build-output credential scan), verifyDeployment.mjs (deployed site and CORS checks)
   .env.example          public configuration placeholders
   src/
     main.tsx            entry point (router, config, auth provider)
@@ -253,5 +302,6 @@ frontend/
     tasks/              task list, form, task page and task API functions
     comments/           comment list and form, mention logic and comment API functions
     notifications/      notification list, read state and notification API functions
+    deploy/             tests for the scripts above
     test/               test setup, MSW server, default handlers, fixtures, render helper
 ```
