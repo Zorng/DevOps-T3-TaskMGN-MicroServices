@@ -1,0 +1,277 @@
+/* Reusable pieces: states, notices, lists and rows, badges, confirmations, comments. */
+
+/* ---- Loading, empty and error states (components/LoadingState, EmptyState, ErrorState) ---- */
+.state {
+    margin: 0 0 var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius);
+}
+.state > h2 {
+    margin-bottom: var(--space-2);
+    font-size: var(--text-lg);
+}
+.state > p {
+    margin-bottom: var(--space-3);
+}
+.state > :last-child {
+    margin-bottom: 0;
+}
+
+.state-loading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-surface-muted);
+    color: var(--color-text);
+}
+.state-loading::before {
+    content: '';
+    flex: none;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 3px solid var(--color-border-strong);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.state-empty {
+    border: 2px dashed var(--color-border-strong);
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-align: center;
+}
+.state-empty > p {
+    color: var(--color-text-muted);
+}
+
+.state-error {
+    border: 1px solid var(--color-error-border);
+    border-left-width: 6px;
+    background: var(--color-error-bg);
+    color: var(--color-error-text);
+}
+
+/* ---- Messages: errors and notices that appear inside forms and sections ---- */
+p[role='alert'],
+p[role='status'] {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid;
+    border-left-width: 6px;
+    border-radius: var(--radius);
+}
+p[role='alert'] {
+    background: var(--color-error-bg);
+    border-color: var(--color-error-border);
+    color: var(--color-error-text);
+}
+p[role='status'] {
+    background: var(--color-info-bg);
+    border-color: var(--color-info-border);
+    color: var(--color-info-text);
+}
+form > p[role='alert'],
+form > p[role='status'] {
+    font-size: var(--text-base);
+}
+
+/* ---- Lists: every list in a page is a list of rows ---- */
+main ul {
+    list-style: none;
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+}
+main ul > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border-top: 1px solid var(--color-border);
+}
+main ul > li:first-child {
+    border-top: 0;
+}
+/* Row actions sit at the right; the first select or button takes the free space before it */
+main ul > li > button:first-of-type,
+main ul > li > select:first-of-type {
+    margin-inline-start: auto;
+}
+main ul > li > a:first-child {
+    font-weight: 600;
+}
+/* A row's own actions (task move) stay together */
+.row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-inline-start: auto;
+}
+@media (max-width: 36rem) {
+    .row-actions {
+        flex-basis: 100%;
+        margin-inline-start: 0;
+    }
+    .row-actions > select {
+        flex: 1 1 auto;
+    }
+}
+main section > ul {
+    margin-top: var(--space-3);
+}
+
+/* Board tabs on a board page */
+main nav[aria-label] ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+main nav[aria-label] ul > li {
+    padding: 0;
+    border: 0;
+}
+main nav[aria-label] a {
+    display: block;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-weight: 600;
+    text-decoration: none;
+}
+main nav[aria-label] a:hover {
+    background: var(--color-surface-muted);
+}
+main nav[aria-label] a[aria-current='page'] {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+/* ---- Badges for roles, statuses and read state ---- */
+.badge {
+    display: inline-block;
+    padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--color-badge-bg);
+    color: var(--color-badge-text);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.6;
+}
+.badge-accent {
+    background: var(--color-badge-accent-bg);
+    color: var(--color-badge-accent-text);
+}
+
+/* ---- Confirmation panels (remove, leave, decline, cancel) ---- */
+[role='group'] {
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-error-border);
+    border-radius: var(--radius);
+    background: var(--color-danger-zone-bg);
+}
+[role='group'] > p {
+    flex-basis: 100%;
+    margin: 0;
+}
+[role='group'] > button {
+    flex: 0 1 auto;
+}
+section > [role='group'] {
+    margin-top: var(--space-3);
+}
+
+/* Destructive confirmations that are whole sections: two buttons side by side */
+main > section[aria-labelledby*='delete'] > button {
+    margin-top: var(--space-2);
+    margin-right: var(--space-2);
+}
+
+/* ---- Notifications page ---- */
+label:has(> input[type='checkbox']) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-right: var(--space-4);
+    margin-bottom: var(--space-3);
+}
+
+/* ---- Comments ---- */
+ul.comment-list > li {
+    display: block;
+}
+ul.comment-list > li > p {
+    margin-bottom: var(--space-1);
+}
+ul.comment-list > li > p:first-child {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+ul.comment-list > li > p:last-child {
+    margin-bottom: 0;
+    color: var(--color-text);
+}
+/* Mentioned names inside a comment body */
+ul.comment-list strong {
+    padding: 0 var(--space-1);
+    border-radius: var(--space-1);
+    background: var(--color-badge-accent-bg);
+    color: var(--color-badge-accent-text);
+}
+ul.comment-list > li > p:first-child strong {
+    padding: 0;
+    background: transparent;
+    color: var(--color-text);
+}
+
+/* Members picked to be mentioned in the comment being written */
+ul.mention-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+ul.mention-list > li {
+    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--color-badge-accent-bg);
+    color: var(--color-badge-accent-text);
+    font-weight: 600;
+}
+ul.mention-list > li:first-child {
+    border-top: 1px solid var(--color-border-strong);
+}
+main ul.mention-list > li > button:first-of-type {
+    min-height: 1.9rem;
+    margin-inline-start: 0;
+    padding: 0 var(--space-2);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-badge-accent-text);
+    font-size: var(--text-sm);
+}

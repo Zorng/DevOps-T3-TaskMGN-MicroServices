@@ -121,6 +121,7 @@ function RenameBoardForm({
 
     return (
         <form onSubmit={handleSubmit} noValidate aria-label="Rename board">
+            <h2>Rename this board</h2>
             <label htmlFor="rename-board">Board name</label>
             <input
                 id="rename-board"
@@ -187,7 +188,7 @@ function DeleteBoardPanel({
 
     if (!confirming) {
         return (
-            <button type="button" ref={openButton} onClick={() => setConfirming(true)}>
+            <button type="button" className="danger-quiet" ref={openButton} onClick={() => setConfirming(true)}>
                 Delete board
             </button>
         );
@@ -213,7 +214,7 @@ function DeleteBoardPanel({
             >
                 Cancel
             </button>
-            <button type="button" disabled={busy} onClick={() => void confirmDelete()}>
+            <button type="button" className="danger" disabled={busy} onClick={() => void confirmDelete()}>
                 Yes, delete board
             </button>
         </section>
@@ -287,7 +288,7 @@ export function BoardPage() {
 
     return (
         <>
-            <p>
+            <p className="back-link">
                 <Link to={`/workspaces/${encodeURIComponent(workspace.id)}`}>{`Back to ${workspace.name}`}</Link>
             </p>
             <nav aria-label="Boards in this workspace">

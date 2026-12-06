@@ -140,11 +140,13 @@ export function MembersSection({ workspace, onChanged, onGone, onLeft }: Members
                         return (
                             <li key={member.membership_id}>
                                 <span>{member.user.id === myId ? `${name} (you)` : name}</span>
-                                {' · '}
-                                <span>{member.role === 'owner' ? 'Owner' : 'Member'}</span>
+                                <span className={member.role === 'owner' ? 'badge badge-accent' : 'badge'}>
+                                    {member.role === 'owner' ? 'Owner' : 'Member'}
+                                </span>
                                 {canRemove && removing !== member.user.id && (
                                     <button
                                         type="button"
+                                        className="danger-quiet"
                                         data-remove-for={member.user.id}
                                         aria-label={`Remove ${name}`}
                                         disabled={busy}
@@ -161,7 +163,7 @@ export function MembersSection({ workspace, onChanged, onGone, onLeft }: Members
                                         <button type="button" autoFocus disabled={busy} onClick={() => setRemoving(null)}>
                                             Cancel
                                         </button>
-                                        <button type="button" disabled={busy} onClick={() => void remove(member)}>
+                                        <button type="button" className="danger" disabled={busy} onClick={() => void remove(member)}>
                                             {`Yes, remove ${name}`}
                                         </button>
                                     </div>
@@ -191,12 +193,12 @@ export function MembersSection({ workspace, onChanged, onGone, onLeft }: Members
                     <button type="button" autoFocus disabled={busy} onClick={() => setLeaving(false)}>
                         Cancel
                     </button>
-                    <button type="button" disabled={busy} onClick={() => void leave()}>
+                    <button type="button" className="danger" disabled={busy} onClick={() => void leave()}>
                         Yes, leave workspace
                     </button>
                 </div>
             ) : (
-                <button type="button" ref={leaveButton} disabled={busy} onClick={() => setLeaving(true)}>
+                <button type="button" className="danger-quiet" ref={leaveButton} disabled={busy} onClick={() => setLeaving(true)}>
                     Leave workspace
                 </button>
             )}

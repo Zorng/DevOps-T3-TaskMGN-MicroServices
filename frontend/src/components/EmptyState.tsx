@@ -7,7 +7,7 @@ interface EmptyStateProps {
 
 export function EmptyState({ title, message, actionLabel, onAction }: EmptyStateProps) {
     return (
-        <div>
+        <div className="state state-empty">
             <h2>{title}</h2>
             {message && <p>{message}</p>}
             {actionLabel && onAction && (

@@ -138,14 +138,11 @@ export function NotificationsPage() {
                         const target = notificationTarget(notification);
                         return (
                             <li key={notification.id}>
-                                <span>{TYPE_LABEL[notification.type]}</span>
-                                {' · '}
+                                <span className="badge">{TYPE_LABEL[notification.type]}</span>
                                 <strong>{notification.actor.display_name}</strong>
                                 {` ${TYPE_SENTENCE[notification.type]}`}
-                                {' · '}
                                 <time dateTime={notification.occurred_at}>{notification.occurred_at}</time>
-                                {' · '}
-                                <span>{unread ? 'Unread' : 'Read'}</span>{' '}
+                                <span className={unread ? 'badge badge-accent' : 'badge'}>{unread ? 'Unread' : 'Read'}</span>{' '}
                                 {target && <Link to={target.to}>{target.label}</Link>}
                                 {unread && (
                                     <button

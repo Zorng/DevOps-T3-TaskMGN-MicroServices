@@ -1,0 +1,83 @@
+/*
+ * Design tokens: the only place where colors, fonts, spacing and sizes are chosen.
+ * Every text/background pair that is used together is checked against WCAG AA
+ * by src/styles/contrast.test.ts, so change a color here and run `npm test`.
+ */
+:root {
+    color-scheme: light;
+
+    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+
+    /* Surfaces and lines */
+    --color-bg: #f3f5fa;
+    --color-surface: #ffffff;
+    --color-surface-muted: #e9edf6;
+    --color-border: #cdd4e3; /* decoration only */
+    --color-border-strong: #5f6a85; /* edges of form controls and buttons (needs 3:1) */
+
+    /* Text */
+    --color-text: #172033;
+    --color-text-muted: #444e66;
+    --color-link: #1a3fb0;
+    --color-link-hover: #12297a;
+
+    /* Actions */
+    --color-primary: #2342b8;
+    --color-primary-hover: #1a3392;
+    --color-on-primary: #ffffff;
+    --color-danger: #b42318;
+    --color-danger-hover: #8f1c12;
+    --color-on-danger: #ffffff;
+    --color-disabled-bg: #e3e7f0;
+    --color-disabled-text: #5a6379;
+
+    /* App header */
+    --color-header-bg: #14204a;
+    --color-header-text: #ffffff;
+    --color-header-muted: #c9d4f5;
+    --color-header-active-bg: #2a3d85;
+    --color-header-focus: #ffd666;
+
+    /* Feedback */
+    --color-info-bg: #e8effd;
+    --color-info-border: #1a3fb0;
+    --color-info-text: #12295f;
+    --color-success-bg: #e6f4ea;
+    --color-success-border: #1e7a3c;
+    --color-success-text: #11421f;
+    --color-error-bg: #fdeceb;
+    --color-error-border: #b42318;
+    --color-error-text: #6e120b;
+    --color-danger-zone-bg: #fff6f5;
+    --color-badge-bg: #e1e7f5;
+    --color-badge-text: #1f2a4d;
+    --color-badge-accent-bg: #dbe6ff;
+    --color-badge-accent-text: #0f2a78;
+    --color-focus: #1a56db;
+
+    /* Spacing scale (rem) */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+
+    /* Shape */
+    --radius: 0.5rem;
+    --radius-pill: 999px;
+    --shadow: 0 1px 2px rgb(23 32 51 / 8%), 0 2px 8px rgb(23 32 51 / 6%);
+
+    /* Type */
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.375rem;
+    --text-2xl: 1.75rem;
+
+    /* Layout */
+    --content-width: 60rem;
+    --control-height: 2.5rem;
+    --control-height-touch: 2.75rem;
+}

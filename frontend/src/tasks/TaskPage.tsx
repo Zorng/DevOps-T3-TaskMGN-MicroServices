@@ -128,6 +128,7 @@ function EditTaskForm({
         <TaskForm
             idPrefix="edit-task"
             label="Edit task"
+            heading="Edit this task"
             initial={valuesFromTask(task)}
             boards={null}
             members={members}
@@ -246,7 +247,7 @@ function DeleteTaskPanel({
 
     if (!confirming) {
         return (
-            <button type="button" ref={openButton} onClick={() => setConfirming(true)}>
+            <button type="button" className="danger-quiet" ref={openButton} onClick={() => setConfirming(true)}>
                 Delete task
             </button>
         );
@@ -271,7 +272,7 @@ function DeleteTaskPanel({
             >
                 Cancel
             </button>
-            <button type="button" disabled={busy} onClick={() => void confirmDelete()}>
+            <button type="button" className="danger" disabled={busy} onClick={() => void confirmDelete()}>
                 Yes, delete task
             </button>
         </section>
@@ -348,7 +349,7 @@ export function TaskPage() {
 
     return (
         <>
-            <p>
+            <p className="back-link">
                 <Link to={boardRoute(workspace.id, task.board_id)}>{`Back to ${boardName}`}</Link>
             </p>
             <h1>{`#${task.number} ${task.title}`}</h1>

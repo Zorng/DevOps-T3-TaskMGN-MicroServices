@@ -27,6 +27,8 @@ interface TaskFormProps {
     busy: boolean;
     /** Reasons the server gave for individual fields. */
     serverErrors: TaskFieldErrors;
+    /** A heading shown at the top of the form (the create form has its own heading outside). */
+    heading?: string;
     /** Anything to show next to the button (a failure, or a success note). */
     children?: ReactNode;
     onSubmit: (input: TaskInput) => void;
@@ -42,6 +44,7 @@ export function TaskForm({
     submitLabel,
     busy,
     serverErrors,
+    heading,
     children,
     onSubmit,
 }: TaskFormProps) {
@@ -78,6 +81,7 @@ export function TaskForm({
 
     return (
         <form onSubmit={handleSubmit} noValidate aria-label={label}>
+            {heading && <h2>{heading}</h2>}
             <label htmlFor={id('title')}>Title</label>
             <input
                 id={id('title')}

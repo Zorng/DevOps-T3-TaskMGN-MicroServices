@@ -170,7 +170,7 @@ export function CommentsSection({ workspaceId, taskId, members, onStale }: Comme
                 <EmptyState title="No comments yet" message="Be the first to comment on this task." />
             )}
             {items.length > 0 && (
-                <ul aria-label="Comments">
+                <ul aria-label="Comments" className="comment-list">
                     {items.map((comment) => (
                         <CommentItem key={comment.id} comment={comment} />
                     ))}
@@ -214,7 +214,7 @@ export function CommentsSection({ workspaceId, taskId, members, onStale }: Comme
                 <p>Typing @ and a name does not mention anyone. Pick a member from the list to mention them.</p>
 
                 {mentions.length > 0 && (
-                    <ul aria-label="Mentions in this comment">
+                    <ul aria-label="Mentions in this comment" className="mention-list">
                         {mentions.map((mention, index) => (
                             <li key={`${mention.userId}-${mention.start}`}>
                                 <span>{mention.name}</span>

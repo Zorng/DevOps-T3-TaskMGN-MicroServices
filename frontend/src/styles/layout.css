@@ -1,0 +1,233 @@
+/* The page frame: skip link, header with navigation, and the content column. */
+
+#root {
+    min-height: 100vh;
+}
+
+#root > a[href='#main-content'] {
+    position: absolute;
+    left: var(--space-3);
+    top: var(--space-3);
+    z-index: 10;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-link);
+    font-weight: 600;
+    transform: translateY(-300%);
+}
+#root > a[href='#main-content']:focus {
+    transform: none;
+}
+
+/* ---- Header ---- */
+#root > header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-5);
+    padding: var(--space-3) clamp(var(--space-4), 4vw, var(--space-6));
+    background: var(--color-header-bg);
+    color: var(--color-header-text);
+}
+#root > header :focus-visible {
+    outline-color: var(--color-header-focus);
+}
+#root > header > span {
+    font-size: var(--text-lg);
+    font-weight: 700;
+}
+#root > header > nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    margin-inline-end: auto;
+}
+#root > header nav a {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius);
+    color: var(--color-header-muted);
+    font-weight: 600;
+    text-decoration: none;
+}
+#root > header nav a:hover {
+    background: var(--color-header-active-bg);
+    color: var(--color-header-text);
+}
+#root > header nav a[aria-current='page'] {
+    background: var(--color-header-active-bg);
+    color: var(--color-header-text);
+}
+
+/* Signed-in user and sign out */
+#root > header > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin-inline-start: auto;
+}
+#root > header > nav + div {
+    margin-inline-start: 0;
+}
+#root > header > div > span {
+    color: var(--color-header-muted);
+}
+#root > header a {
+    color: var(--color-header-text);
+}
+#root > header button {
+    background: transparent;
+    border-color: var(--color-header-muted);
+    color: var(--color-header-text);
+}
+#root > header button:hover:not(:disabled) {
+    background: var(--color-header-active-bg);
+}
+#root > header button:disabled {
+    background: transparent;
+    color: var(--color-header-muted);
+}
+#root > header p[role='status'] {
+    flex-basis: 100%;
+    margin: 0;
+    max-width: 40rem;
+    background: var(--color-header-active-bg);
+    border-color: var(--color-header-muted);
+    color: var(--color-header-text);
+}
+
+/* ---- Content column ---- */
+main {
+    width: 100%;
+    max-width: var(--content-width);
+    margin-inline: auto;
+    padding: var(--space-5) clamp(var(--space-4), 4vw, var(--space-6)) var(--space-7);
+}
+
+/* Cards: the sections and forms that sit directly in a page */
+main > section,
+main > form,
+main > dl {
+    margin: 0 0 var(--space-5);
+    padding: var(--space-4) clamp(var(--space-4), 3vw, var(--space-5));
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    box-shadow: var(--shadow);
+}
+main > section > :last-child,
+main > form > :last-child {
+    margin-bottom: 0;
+}
+
+/* Destructive confirmations (delete workspace, board, task) */
+main > section[aria-labelledby*='delete'] {
+    border-color: var(--color-error-border);
+    background: var(--color-danger-zone-bg);
+}
+main > section[aria-labelledby*='delete'] h2 {
+    color: var(--color-danger);
+}
+
+/* Buttons that sit directly in a page (delete openers, load more, refresh) */
+main > button {
+    margin: 0 var(--space-2) var(--space-4) 0;
+}
+main > button.danger-quiet {
+    margin-bottom: var(--space-5);
+}
+
+/* Link back to the parent page, at the top of a page */
+.back-link {
+    margin-bottom: var(--space-3);
+    font-weight: 600;
+}
+
+/* Forms: a single column of label, control, hint */
+form {
+    display: grid;
+    gap: var(--space-2);
+}
+/* Fields stay a readable width inside wide cards */
+form input:not([type='checkbox']),
+form select,
+form textarea {
+    max-width: 38rem;
+}
+form > p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+form > h2 {
+    margin: 0 0 var(--space-1);
+}
+form > button,
+form > .form-actions {
+    justify-self: start;
+    margin-top: var(--space-2);
+}
+form > label:not(:first-child) {
+    margin-top: var(--space-2);
+}
+section > form {
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+}
+section > h3 {
+    margin-top: var(--space-5);
+}
+section > h3 + form {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+section > label {
+    margin-top: var(--space-3);
+    margin-bottom: var(--space-1);
+}
+section > select {
+    margin-bottom: var(--space-3);
+}
+
+/* Task details */
+dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--space-2) var(--space-5);
+}
+dt {
+    color: var(--color-text-muted);
+    font-weight: 600;
+}
+dd {
+    margin: 0;
+}
+
+@media (max-width: 36rem) {
+    #root > header {
+        gap: var(--space-2) var(--space-3);
+    }
+    #root > header > nav {
+        order: 3;
+        flex-basis: 100%;
+    }
+    #root > header > nav + div {
+        margin-inline-start: auto;
+    }
+    main {
+        padding-top: var(--space-4);
+    }
+    dl {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+    dd {
+        margin-bottom: var(--space-3);
+    }
+    form > button {
+        justify-self: stretch;
+    }
+}

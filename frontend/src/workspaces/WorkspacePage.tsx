@@ -97,6 +97,7 @@ function RenameForm({
 
     return (
         <form onSubmit={handleSubmit} noValidate aria-label="Rename workspace">
+            <h2>Rename this workspace</h2>
             <label htmlFor="rename-workspace">Workspace name</label>
             <input
                 id="rename-workspace"
@@ -162,7 +163,7 @@ function DeletePanel({
 
     if (!confirming) {
         return (
-        <button type="button" ref={openButton} onClick={() => setConfirming(true)}>
+        <button type="button" className="danger-quiet" ref={openButton} onClick={() => setConfirming(true)}>
             Delete workspace
         </button>
         );
@@ -188,7 +189,7 @@ function DeletePanel({
             >
                 Cancel
             </button>
-            <button type="button" disabled={busy} onClick={confirmDelete}>
+            <button type="button" className="danger" disabled={busy} onClick={confirmDelete}>
                 Yes, delete workspace
             </button>
         </section>
@@ -247,7 +248,7 @@ export function WorkspacePage() {
 
     return (
         <>
-            <p>
+            <p className="back-link">
                 <Link to="/workspaces">Back to workspaces</Link>
             </p>
             <h1>{workspace.name}</h1>

@@ -61,30 +61,31 @@ function TaskRow({
     return (
         <li>
             <Link to={taskRoute(task.workspace_id, task.id)}>{`#${task.number} ${task.title}`}</Link>
-            {' · '}
             <span>{task.assignee ? `Assigned to ${task.assignee.display_name}` : 'Unassigned'}</span>
-            {task.due_date && <span>{` · Due ${task.due_date}`}</span>}
-            <select
-                aria-label={`Destination board for task #${task.number}`}
-                value={target}
-                disabled={busy || others.length === 0}
-                onChange={(event) => setTarget(event.target.value)}
-            >
-                <option value="">Move to…</option>
-                {others.map((board) => (
-                    <option key={board.id} value={board.id}>
-                        {board.name}
-                    </option>
-                ))}
-            </select>
-            <button
-                type="button"
-                aria-label={`Move task #${task.number}`}
-                disabled={busy || target === ''}
-                onClick={() => onMove(task, target)}
-            >
-                Move
-            </button>
+            {task.due_date && <span>{`Due ${task.due_date}`}</span>}
+            <span className="row-actions">
+                <select
+                    aria-label={`Destination board for task #${task.number}`}
+                    value={target}
+                    disabled={busy || others.length === 0}
+                    onChange={(event) => setTarget(event.target.value)}
+                >
+                    <option value="">Move to…</option>
+                    {others.map((board) => (
+                        <option key={board.id} value={board.id}>
+                            {board.name}
+                        </option>
+                    ))}
+                </select>
+                <button
+                    type="button"
+                    aria-label={`Move task #${task.number}`}
+                    disabled={busy || target === ''}
+                    onClick={() => onMove(task, target)}
+                >
+                    Move
+                </button>
+            </span>
         </li>
     );
 }

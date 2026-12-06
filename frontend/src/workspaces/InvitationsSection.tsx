@@ -217,11 +217,13 @@ export function InvitationsSection({ workspace, onChanged, onGone }: Invitations
                         return (
                             <li key={invitation.id}>
                                 <span>{name}</span>
-                                {' · '}
-                                <span>{STATUS_LABEL[invitation.status] ?? invitation.status}</span>
+                                <span className={invitation.status === 'pending' ? 'badge badge-accent' : 'badge'}>
+                                    {STATUS_LABEL[invitation.status] ?? invitation.status}
+                                </span>
                                 {invitation.status === 'pending' && confirming !== invitation.id && (
                                     <button
                                         type="button"
+                                        className="danger-quiet"
                                         data-cancel-for={invitation.id}
                                         aria-label={`Cancel invitation for ${name}`}
                                         disabled={cancellingId !== null}
@@ -236,7 +238,7 @@ export function InvitationsSection({ workspace, onChanged, onGone }: Invitations
                                         <button type="button" autoFocus disabled={cancellingId !== null} onClick={() => setConfirming(null)}>
                                             Keep invitation
                                         </button>
-                                        <button type="button" disabled={cancellingId !== null} onClick={() => void cancel(invitation)}>
+                                        <button type="button" className="danger" disabled={cancellingId !== null} onClick={() => void cancel(invitation)}>
                                             Yes, cancel invitation
                                         </button>
                                     </div>

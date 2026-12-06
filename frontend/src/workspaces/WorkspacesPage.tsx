@@ -145,8 +145,9 @@ export function WorkspacesPage() {
                     {items.map((workspace) => (
                         <li key={workspace.id}>
                             <Link to={`/workspaces/${workspace.id}`}>{workspace.name}</Link>{' '}
-                            <span>{workspace.my_role === 'owner' ? 'Owner' : 'Member'}</span>
-                            {' · '}
+                            <span className={workspace.my_role === 'owner' ? 'badge badge-accent' : 'badge'}>
+                                {workspace.my_role === 'owner' ? 'Owner' : 'Member'}
+                            </span>
                             <span>{`${workspace.member_count} of ${WORKSPACE_MEMBER_LIMIT} members`}</span>
                         </li>
                     ))}
