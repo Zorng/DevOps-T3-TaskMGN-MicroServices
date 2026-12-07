@@ -106,7 +106,7 @@ function RenameForm({
                 aria-invalid={message?.kind === 'error'}
                 aria-describedby={message ? 'rename-message' : undefined}
             />
-            <button type="submit" disabled={busy}>
+            <button type="submit" disabled={busy} aria-busy={busy}>
                 Rename workspace
             </button>
             {message && (
@@ -251,53 +251,60 @@ export function WorkspacePage() {
             <p className="back-link">
                 <Link to="/workspaces">Back to workspaces</Link>
             </p>
-            <h1>{workspace.name}</h1>
-            <p>
-                {`Your role: ${isOwner ? 'Owner' : 'Member'} · ${workspace.member_count} of ${WORKSPACE_MEMBER_LIMIT} members`}
-            </p>
+            <div className="page-head">
+                <div>
+                    <h1>{workspace.name}</h1>
+                    <p>
+                        {`Your role: ${isOwner ? 'Owner' : 'Member'} · ${workspace.member_count} of ${WORKSPACE_MEMBER_LIMIT} members`}
+                    </p>
+                </div>
+                <Link className="button" to={`/workspaces/${encodeURIComponent(workspace.id)}/board`}>
+                    Open board view
+                </Link>
+            </div>
 
-            {isOwner ? (
-                <>
-                    <RenameForm
-                        key={workspace.id}
-                        workspace={workspace}
-                        etag={etag}
-                        onStale={refresh}
-                        onGone={gone}
-                        onRenamed={(updated) =>
-                            setView({ kind: 'ready', workspace: updated.workspace, etag: updated.etag })
-                        }
-                    />
-                    <DeletePanel
-                        key={`delete-${workspace.id}`}
-                        workspace={workspace}
-                        etag={etag}
-                        onStale={refresh}
-                        onGone={gone}
-                        onDeleted={() =>
-                            navigate('/workspaces', { state: { notice: `Workspace “${workspace.name}” deleted.` } })
-                        }
-                    />
-                    <InvitationsSection
-                        key={`invitations-${workspace.id}`}
-                        workspace={workspace}
-                        onChanged={refresh}
-                        onGone={gone}
-                    />
-                </>
-            ) : (
-                <p>Only the workspace owner can rename or delete it.</p>
-            )}
             <BoardsSection key={`boards-${workspace.id}`} workspace={workspace} onChanged={refresh} onGone={gone} />
             <MembersSection
                 key={`members-${workspace.id}`}
                 workspace={workspace}
                 onChanged={refresh}
                 onGone={gone}
-                onLeft={() =>
-                navigate('/workspaces', { state: { notice: `You left “${workspace.name}”.` } })
-                }
+                onLeft={() => navigate('/workspaces', { state: { notice: `You left “${workspace.name}”.` } })}
             />
+            {isOwner ? (
+                <>
+                    <InvitationsSection
+                        key={`invitations-${workspace.id}`}
+                        workspace={workspace}
+                        onChanged={refresh}
+                        onGone={gone}
+                    />
+                    <div className="settings-zone">
+                        <RenameForm
+                            key={workspace.id}
+                            workspace={workspace}
+                            etag={etag}
+                            onStale={refresh}
+                            onGone={gone}
+                            onRenamed={(updated) =>
+                                setView({ kind: 'ready', workspace: updated.workspace, etag: updated.etag })
+                            }
+                        />
+                        <DeletePanel
+                            key={`delete-${workspace.id}`}
+                            workspace={workspace}
+                            etag={etag}
+                            onStale={refresh}
+                            onGone={gone}
+                            onDeleted={() =>
+                                navigate('/workspaces', { state: { notice: `Workspace “${workspace.name}” deleted.` } })
+                            }
+                        />
+                    </div>
+                </>
+            ) : (
+                <p className="muted">Only the workspace owner can rename or delete it.</p>
+            )}
         </>
     );
 }

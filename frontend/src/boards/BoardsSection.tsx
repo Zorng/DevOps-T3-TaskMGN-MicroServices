@@ -138,7 +138,7 @@ export function BoardsSection({ workspace, onChanged, onGone }: BoardsSectionPro
                             message="This workspace has no boards. Create the first one below, for example Todo."
                         />
                     ) : (
-                        <ul aria-label="Boards">
+                        <ul aria-label="Boards" className="card-grid board-grid">
                             {boards.map((board) => (
                                 <li key={board.id}>
                                     <Link to={boardRoute(workspace.id, board.id)}>{board.name}</Link>
@@ -161,7 +161,7 @@ export function BoardsSection({ workspace, onChanged, onGone }: BoardsSectionPro
                             aria-invalid={formError !== null}
                             aria-describedby={formError ? 'new-board-error' : undefined}
                         />
-                        <button type="submit" disabled={creating || full}>
+                        <button type="submit" disabled={creating || full} aria-busy={creating}>
                             Create board
                         </button>
                         {formError && (

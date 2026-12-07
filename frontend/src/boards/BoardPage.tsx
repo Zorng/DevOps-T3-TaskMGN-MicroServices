@@ -131,7 +131,7 @@ function RenameBoardForm({
                 aria-invalid={message?.kind === 'error'}
                 aria-describedby={message ? 'rename-board-message' : undefined}
             />
-            <button type="submit" disabled={busy}>
+            <button type="submit" disabled={busy} aria-busy={busy}>
                 Rename board
             </button>
             {message && (
@@ -300,9 +300,15 @@ export function BoardPage() {
                     ))}
                 </ul>
             </nav>
-            <h1>{board.name}</h1>
+            <div className="page-head">
+                <h1>{board.name}</h1>
+                <Link className="button" to={`/workspaces/${encodeURIComponent(workspace.id)}/board`}>
+                    Open board view
+                </Link>
+            </div>
             <TasksSection key={`tasks-${board.id}`} workspace={workspace} board={board} boards={boards} onStale={refresh} />
 
+            <div className="settings-zone">
             <RenameBoardForm
                 key={board.id}
                 workspaceId={workspace.id}
@@ -333,8 +339,9 @@ export function BoardPage() {
                     }
                 />
             ) : (
-                <p>Only the workspace owner can delete a board.</p>
+                <p className="muted">Only the workspace owner can delete a board.</p>
             )}
+            </div>
         </>
     );
 }

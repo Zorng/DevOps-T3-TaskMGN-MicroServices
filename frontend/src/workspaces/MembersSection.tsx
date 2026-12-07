@@ -3,6 +3,7 @@ import { ApiError, isNotFound } from '../api/errors';
 import { describeError } from '../api/messages';
 import { isAmbiguousOutcome } from '../api/mutations';
 import { useAuth } from '../auth/AuthProvider';
+import { Avatar } from '../components/Avatar';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
 import {
@@ -139,8 +140,9 @@ export function MembersSection({ workspace, onChanged, onGone, onLeft }: Members
                         const canRemove = isOwner && member.role !== 'owner';
                         return (
                             <li key={member.membership_id}>
-                                <span>{member.user.id === myId ? `${name} (you)` : name}</span>
-                                <span className={member.role === 'owner' ? 'badge badge-accent' : 'badge'}>
+                                <Avatar name={name} />
+                                <span className="person">{member.user.id === myId ? `${name} (you)` : name}</span>
+                                <span className={member.role === 'owner' ? 'badge badge-owner' : 'badge'}>
                                     {member.role === 'owner' ? 'Owner' : 'Member'}
                                 </span>
                                 {canRemove && removing !== member.user.id && (

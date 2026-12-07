@@ -4,6 +4,7 @@ import { isNotFound } from '../api/errors';
 import { describeError } from '../api/messages';
 import { usePageLoader } from '../api/usePageLoader';
 import { useAuth } from '../auth/AuthProvider';
+import { Avatar } from '../components/Avatar';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
@@ -137,13 +138,20 @@ export function NotificationsPage() {
                         const unread = notification.read_at === null;
                         const target = notificationTarget(notification);
                         return (
-                            <li key={notification.id}>
-                                <span className="badge">{TYPE_LABEL[notification.type]}</span>
-                                <strong>{notification.actor.display_name}</strong>
-                                {` ${TYPE_SENTENCE[notification.type]}`}
-                                <time dateTime={notification.occurred_at}>{notification.occurred_at}</time>
-                                <span className={unread ? 'badge badge-accent' : 'badge'}>{unread ? 'Unread' : 'Read'}</span>{' '}
-                                {target && <Link to={target.to}>{target.label}</Link>}
+                            <li key={notification.id} className={unread ? 'is-unread' : undefined}>
+                                <Avatar name={notification.actor.display_name} />
+                                <span className="row-main">
+                                    <span className="meta">
+                                        <span className="badge">{TYPE_LABEL[notification.type]}</span>
+                                        <span className={unread ? 'badge badge-accent' : 'badge'}>{unread ? 'Unread' : 'Read'}</span>
+                                        <time dateTime={notification.occurred_at}>{notification.occurred_at}</time>
+                                    </span>
+                                    <span className="sentence">
+                                        <strong>{notification.actor.display_name}</strong>
+                                        {` ${TYPE_SENTENCE[notification.type]}`}
+                                    </span>
+                                    {target && <Link to={target.to}>{target.label}</Link>}
+                                </span>
                                 {unread && (
                                     <button
                                         type="button"

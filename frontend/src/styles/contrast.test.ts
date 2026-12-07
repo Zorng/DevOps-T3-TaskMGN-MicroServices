@@ -30,43 +30,77 @@ function ratio(foreground: string, background: string): number {
 const TEXT = 4.5;
 const GRAPHIC = 3;
 const pairs: [string, string, number][] = [
+    // Text on the page surfaces
     ['color-text', 'color-bg', TEXT],
     ['color-text', 'color-surface', TEXT],
+    ['color-text', 'color-surface-muted', TEXT],
+    ['color-text', 'color-column-bg', TEXT],
+    ['color-text', 'color-unread-bg', TEXT],
     ['color-text-muted', 'color-bg', TEXT],
     ['color-text-muted', 'color-surface', TEXT],
     ['color-text-muted', 'color-surface-muted', TEXT],
-    ['color-text', 'color-surface-muted', TEXT],
-    ['color-link', 'color-surface', TEXT],
+    ['color-text-muted', 'color-column-bg', TEXT],
+    ['color-text-muted', 'color-unread-bg', TEXT],
+    // Links
     ['color-link', 'color-bg', TEXT],
+    ['color-link', 'color-surface', TEXT],
+    ['color-link', 'color-surface-muted', TEXT],
+    ['color-link', 'color-column-bg', TEXT],
+    ['color-link', 'color-unread-bg', TEXT],
+    ['color-link', 'color-primary-soft', TEXT],
     ['color-link-hover', 'color-surface', TEXT],
+    // Buttons
     ['color-on-primary', 'color-primary', TEXT],
     ['color-on-primary', 'color-primary-hover', TEXT],
+    ['color-on-primary-soft', 'color-primary-soft', TEXT],
     ['color-on-danger', 'color-danger', TEXT],
     ['color-on-danger', 'color-danger-hover', TEXT],
     ['color-danger', 'color-surface', TEXT],
     ['color-danger', 'color-danger-zone-bg', TEXT],
     ['color-text', 'color-danger-zone-bg', TEXT],
     ['color-disabled-text', 'color-disabled-bg', TEXT],
-    ['color-header-text', 'color-header-bg', TEXT],
-    ['color-header-muted', 'color-header-bg', TEXT],
-    ['color-header-text', 'color-header-active-bg', TEXT],
-    ['color-header-muted', 'color-header-active-bg', TEXT],
+    // Sidebar
+    ['color-text', 'color-sidebar-bg', TEXT],
+    ['color-text-muted', 'color-sidebar-bg', TEXT],
+    ['color-text', 'color-nav-hover-bg', TEXT],
+    ['color-text-muted', 'color-nav-hover-bg', TEXT],
+    ['color-nav-active-text', 'color-nav-active-bg', TEXT],
+    ['color-brand-fg', 'color-brand-bg', TEXT],
+    // Feedback and badges
     ['color-info-text', 'color-info-bg', TEXT],
     ['color-success-text', 'color-success-bg', TEXT],
+    ['color-warning-text', 'color-warning-bg', TEXT],
     ['color-error-text', 'color-error-bg', TEXT],
+    ['color-error-text', 'color-danger-zone-bg', TEXT],
     ['color-badge-text', 'color-badge-bg', TEXT],
+    ['color-badge-text', 'color-column-bg', TEXT],
     ['color-badge-accent-text', 'color-badge-accent-bg', TEXT],
-    ['color-link', 'color-surface-muted', TEXT],
+    ['color-badge-owner-text', 'color-badge-owner-bg', TEXT],
+    ['color-on-avatar', 'color-avatar-0', TEXT],
+    ['color-on-avatar', 'color-avatar-1', TEXT],
+    ['color-on-avatar', 'color-avatar-2', TEXT],
+    ['color-on-avatar', 'color-avatar-3', TEXT],
+    ['color-on-avatar', 'color-avatar-4', TEXT],
+    ['color-on-avatar', 'color-avatar-5', TEXT],
+    // Edges of controls, focus rings and other graphics
     ['color-border-strong', 'color-surface', GRAPHIC],
     ['color-border-strong', 'color-bg', GRAPHIC],
+    ['color-border-strong', 'color-column-bg', GRAPHIC],
     ['color-focus', 'color-surface', GRAPHIC],
     ['color-focus', 'color-bg', GRAPHIC],
     ['color-focus', 'color-surface-muted', GRAPHIC],
-    ['color-header-focus', 'color-header-bg', GRAPHIC],
-    ['color-header-focus', 'color-header-active-bg', GRAPHIC],
+    ['color-focus', 'color-column-bg', GRAPHIC],
+    ['color-focus', 'color-sidebar-bg', GRAPHIC],
+    ['color-focus', 'color-unread-bg', GRAPHIC],
+    ['color-primary', 'color-surface', GRAPHIC],
+    ['color-primary', 'color-primary-soft', GRAPHIC],
+    ['color-unread-edge', 'color-unread-bg', GRAPHIC],
     ['color-info-border', 'color-info-bg', GRAPHIC],
     ['color-error-border', 'color-error-bg', GRAPHIC],
     ['color-error-border', 'color-danger-zone-bg', GRAPHIC],
+    ['color-warning-border', 'color-warning-bg', GRAPHIC],
+    ['color-success-border', 'color-success-bg', GRAPHIC],
+    ['color-avatar-0', 'color-surface', GRAPHIC],
 ];
 
 describe('design tokens meet WCAG AA contrast', () => {
@@ -79,7 +113,10 @@ describe('design tokens meet WCAG AA contrast', () => {
 
 describe('stylesheets', () => {
     it('only use tokens that exist', () => {
-        const defined = new Set([...tokens.matchAll(/(--[a-z0-9-]+):/g)].map((m) => m[1]));
+        const defined = new Set(
+            [...(tokens + read('icons.css')).matchAll(/(--[a-z0-9-]+):/g)].map((m) => m[1]),
+        );
+        defined.add('--icon'); // set per element by the icon rules
         const missing: string[] = [];
         for (const file of ['base.css', 'layout.css', 'components.css']) {
             for (const [, name] of read(file).matchAll(/var\((--[a-z0-9-]+)/g)) {
@@ -100,7 +137,7 @@ describe('stylesheets', () => {
 
     it('are all loaded by index.css', () => {
         const index = read('index.css');
-        for (const file of ['tokens.css', 'base.css', 'layout.css', 'components.css']) {
+        for (const file of ['tokens.css', 'icons.css', 'base.css', 'layout.css', 'components.css']) {
             expect(index).toContain(`'./${file}'`);
         }
     });

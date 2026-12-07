@@ -29,6 +29,8 @@ interface TaskFormProps {
     serverErrors: TaskFieldErrors;
     /** A heading shown at the top of the form (the create form has its own heading outside). */
     heading?: string;
+    /** Make the submit button the page's main action (the create form), not a secondary one. */
+    primary?: boolean;
     /** Anything to show next to the button (a failure, or a success note). */
     children?: ReactNode;
     onSubmit: (input: TaskInput) => void;
@@ -45,6 +47,7 @@ export function TaskForm({
     busy,
     serverErrors,
     heading,
+    primary = false,
     children,
     onSubmit,
 }: TaskFormProps) {
@@ -161,7 +164,7 @@ export function TaskForm({
             />
             {fieldError('due_date')}
 
-            <button type="submit" disabled={busy}>
+            <button type="submit" className={primary ? 'primary' : undefined} disabled={busy} aria-busy={busy}>
                 {submitLabel}
             </button>
             {children}

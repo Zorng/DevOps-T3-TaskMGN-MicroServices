@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
+import { Avatar } from '../components/Avatar';
 import { isForbidden, isNotFound } from '../api/errors';
 import { describeError, fieldReason } from '../api/messages';
 import { isVersionConflict } from '../api/mutations';
@@ -45,7 +46,7 @@ function noticeFromState(state: unknown): Notice | null {
     return null;
 }
 
-function TaskRow({
+export function TaskRow({
     task,
     boards,
     busy,
@@ -61,8 +62,13 @@ function TaskRow({
     return (
         <li>
             <Link to={taskRoute(task.workspace_id, task.id)}>{`#${task.number} ${task.title}`}</Link>
-            <span>{task.assignee ? `Assigned to ${task.assignee.display_name}` : 'Unassigned'}</span>
-            {task.due_date && <span>{`Due ${task.due_date}`}</span>}
+            <span className="meta">
+                <span className="chip">
+                    {task.assignee && <Avatar name={task.assignee.display_name} />}
+                    {task.assignee ? `Assigned to ${task.assignee.display_name}` : 'Unassigned'}
+                </span>
+                {task.due_date && <span className="chip chip-due">{`Due ${task.due_date}`}</span>}
+            </span>
             <span className="row-actions">
                 <select
                     aria-label={`Destination board for task #${task.number}`}
@@ -203,7 +209,7 @@ export function TasksSection({ workspace, board, boards, onStale }: TasksSection
                 <EmptyState title="No tasks" message={`There are no tasks in ${board.name} yet.`} />
             )}
             {items.length > 0 && (
-                <ul aria-label="Tasks">
+                <ul aria-label="Tasks" className="card-grid task-grid">
                     {items.map((task) => (
                         <TaskRow key={task.id} task={task} boards={boards} busy={movingId !== null} onMove={handleMove} />
                     ))}
@@ -236,6 +242,7 @@ export function TasksSection({ workspace, board, boards, onStale }: TasksSection
                 boards={boards}
                 members={members ?? []}
                 submitLabel="Create task"
+                primary
                 busy={creating}
                 serverErrors={serverErrors}
                 onSubmit={(input) => void handleCreate(input)}

@@ -3,6 +3,7 @@ import { ApiError, isForbidden, isNotFound } from '../api/errors';
 import { describeError, fieldReason } from '../api/messages';
 import { usePageLoader } from '../api/usePageLoader';
 import { useAuth } from '../auth/AuthProvider';
+import { Avatar } from '../components/Avatar';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
@@ -44,6 +45,7 @@ function CommentItem({ comment }: { comment: Comment }) {
     return (
         <li>
             <p>
+                <Avatar name={comment.author.display_name} />
                 <strong>{comment.author.display_name}</strong>
                 {' · '}
                 <time dateTime={comment.created_at}>{comment.created_at}</time>
@@ -230,7 +232,7 @@ export function CommentsSection({ workspaceId, taskId, members, onStale }: Comme
                     </ul>
                 )}
 
-                <button type="submit" disabled={sending}>
+                <button type="submit" className="primary" disabled={sending} aria-busy={sending}>
                     Add comment
                 </button>
                 {formError && (

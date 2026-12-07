@@ -105,19 +105,22 @@ export function SignInPage() {
     if (snapshot.status === 'signed_in') return <Navigate to={from} replace />;
 
     return (
-        <>
-            <h1>Sign in</h1>
-            {phase.kind === 'loading' && <LoadingState label="Preparing Google sign-in…" />}
-            {phase.kind === 'signing_in' && <LoadingState label="Signing you in…" />}
-            {phase.kind === 'error' && (
-                <ErrorState
-                    title="Sign-in problem"
-                    message={phase.message}
-                    onRetry={phase.canRetry ? () => setAttempt((n) => n + 1) : undefined}
-                />
-            )}
-            {/* Google draws its button here. It stays mounted so the ref exists when the script is ready. */}
-            <div ref={buttonRef} hidden={phase.kind !== 'ready'} />
-        </>
+        <div className="auth-page">
+            <div className="auth-card">
+                <h1>Sign in</h1>
+                <p className="auth-lead">Use your Google account to manage your team’s workspaces, boards and tasks.</p>
+                {phase.kind === 'loading' && <LoadingState label="Preparing Google sign-in…" />}
+                {phase.kind === 'signing_in' && <LoadingState label="Signing you in…" />}
+                {phase.kind === 'error' && (
+                    <ErrorState
+                        title="Sign-in problem"
+                        message={phase.message}
+                        onRetry={phase.canRetry ? () => setAttempt((n) => n + 1) : undefined}
+                    />
+                )}
+                {/* Google draws its button here. It stays mounted so the ref exists when the script is ready. */}
+                <div ref={buttonRef} hidden={phase.kind !== 'ready'} />
+            </div>
+        </div>
     );
 }

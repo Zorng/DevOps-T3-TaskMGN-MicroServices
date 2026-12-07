@@ -6,56 +6,80 @@
 :root {
     color-scheme: light;
 
-    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+    --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
-    /* Surfaces and lines */
-    --color-bg: #f3f5fa;
+    /* Surfaces and lines: a neutral gray scale */
+    --color-bg: #f6f7f9;
     --color-surface: #ffffff;
-    --color-surface-muted: #e9edf6;
-    --color-border: #cdd4e3; /* decoration only */
-    --color-border-strong: #5f6a85; /* edges of form controls and buttons (needs 3:1) */
+    --color-surface-muted: #eef0f3;
+    --color-border: #e1e4ea;
+    /* decoration only: dividers and card edges */
+    --color-border-strong: #737b8c;
+    /* edges of form controls (needs 3:1) */
 
     /* Text */
-    --color-text: #172033;
-    --color-text-muted: #444e66;
-    --color-link: #1a3fb0;
-    --color-link-hover: #12297a;
+    --color-text: #181c25;
+    --color-text-muted: #505869;
+    --color-link: #234fb8;
+    --color-link-hover: #17378a;
 
-    /* Actions */
-    --color-primary: #2342b8;
-    --color-primary-hover: #1a3392;
+    /* Accent and actions */
+    --color-primary: #2a55c8;
+    --color-primary-hover: #1f43a3;
     --color-on-primary: #ffffff;
+    --color-primary-soft: #e8eefc;
+    --color-on-primary-soft: #1a3a8f;
     --color-danger: #b42318;
     --color-danger-hover: #8f1c12;
     --color-on-danger: #ffffff;
-    --color-disabled-bg: #e3e7f0;
-    --color-disabled-text: #5a6379;
+    --color-disabled-bg: #e6e8ed;
+    --color-disabled-text: #5c6475;
 
-    /* App header */
-    --color-header-bg: #14204a;
-    --color-header-text: #ffffff;
-    --color-header-muted: #c9d4f5;
-    --color-header-active-bg: #2a3d85;
-    --color-header-focus: #ffd666;
+    /* Sidebar and its navigation */
+    --color-sidebar-bg: #ffffff;
+    --color-nav-hover-bg: #eef0f3;
+    --color-nav-active-bg: #e8eefc;
+    --color-nav-active-text: #1a3a8f;
+    --color-brand-bg: #2a55c8;
+    --color-brand-fg: #ffffff;
 
     /* Feedback */
-    --color-info-bg: #e8effd;
-    --color-info-border: #1a3fb0;
-    --color-info-text: #12295f;
-    --color-success-bg: #e6f4ea;
+    --color-info-bg: #eaf0fd;
+    --color-info-border: #2a55c8;
+    --color-info-text: #172f73;
+    --color-success-bg: #e7f5ec;
     --color-success-border: #1e7a3c;
     --color-success-text: #11421f;
-    --color-error-bg: #fdeceb;
+    --color-warning-bg: #fdf3dc;
+    --color-warning-border: #a15c07;
+    --color-warning-text: #5c3304;
+    --color-error-bg: #fdecea;
     --color-error-border: #b42318;
     --color-error-text: #6e120b;
     --color-danger-zone-bg: #fff6f5;
-    --color-badge-bg: #e1e7f5;
-    --color-badge-text: #1f2a4d;
-    --color-badge-accent-bg: #dbe6ff;
-    --color-badge-accent-text: #0f2a78;
-    --color-focus: #1a56db;
 
-    /* Spacing scale (rem) */
+    /* Badges and column accents */
+    --color-badge-bg: #eceef2;
+    --color-badge-text: #2b3140;
+    --color-badge-accent-bg: #e8eefc;
+    --color-badge-accent-text: #1a3a8f;
+    --color-badge-owner-bg: #fdf3dc;
+    --color-badge-owner-text: #5c3304;
+    --color-unread-bg: #f3f7ff;
+    --color-unread-edge: #2a55c8;
+    --color-column-bg: #eef0f3;
+    --color-focus: #234fb8;
+
+    /* Avatars: white initials on six colors */
+    --color-on-avatar: #ffffff;
+    --color-avatar-0: #2a55c8;
+    --color-avatar-1: #0f766e;
+    --color-avatar-2: #be185d;
+    --color-avatar-3: #7c3aed;
+    --color-avatar-4: #0369a1;
+    --color-avatar-5: #b45309;
+
+    /* Spacing scale: multiples of 4px */
     --space-1: 0.25rem;
     --space-2: 0.5rem;
     --space-3: 0.75rem;
@@ -65,19 +89,28 @@
     --space-7: 3rem;
 
     /* Shape */
+    --radius-sm: 0.375rem;
+    /* controls, chips, badges */
     --radius: 0.5rem;
+    /* cards and panels */
+    --radius-lg: 0.75rem;
+    /* large surfaces */
     --radius-pill: 999px;
-    --shadow: 0 1px 2px rgb(23 32 51 / 8%), 0 2px 8px rgb(23 32 51 / 6%);
+    /* avatars only */
+    --shadow: 0 1px 2px rgb(24 28 37 / 6%);
+    --shadow-lift: 0 4px 12px rgb(24 28 37 / 10%);
 
-    /* Type */
-    --text-sm: 0.875rem;
-    --text-base: 1rem;
-    --text-lg: 1.125rem;
-    --text-xl: 1.375rem;
-    --text-2xl: 1.75rem;
+    /* Type scale */
+    --text-xs: 0.75rem;
+    --text-sm: 0.8125rem;
+    --text-base: 0.9375rem;
+    --text-lg: 1.0625rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.625rem;
 
     /* Layout */
-    --content-width: 60rem;
-    --control-height: 2.5rem;
+    --content-width: 72rem;
+    --sidebar-width: 15rem;
+    --control-height: 2.25rem;
     --control-height-touch: 2.75rem;
 }

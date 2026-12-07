@@ -1,4 +1,4 @@
-/* Reset, typography, links, focus and the shared form and button look. */
+/* Reset, typography, links, the keyboard focus ring, and the shared look of forms and buttons. */
 
 *,
 *::before,
@@ -18,12 +18,13 @@ body {
     color: var(--color-text);
     font-family: var(--font-sans);
     font-size: var(--text-base);
-    line-height: 1.55;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
 }
 
 /* Long names, e-mail addresses and titles wrap instead of pushing the page sideways. */
 main,
-header {
+aside {
     overflow-wrap: anywhere;
 }
 
@@ -33,16 +34,22 @@ h3 {
     margin: 0 0 var(--space-3);
     line-height: 1.25;
     font-weight: 650;
+    letter-spacing: -0.012em;
 }
+
 h1 {
     font-size: var(--text-2xl);
-    margin-bottom: var(--space-4);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-1);
 }
+
 h2 {
-    font-size: var(--text-xl);
-}
-h3 {
     font-size: var(--text-lg);
+}
+
+h3 {
+    font-size: var(--text-base);
 }
 
 p {
@@ -51,8 +58,10 @@ p {
 
 a {
     color: var(--color-link);
-    text-underline-offset: 0.15em;
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
 }
+
 a:hover {
     color: var(--color-link-hover);
 }
@@ -62,14 +71,18 @@ a:hover {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
 }
+
 main:focus {
-    outline: none; /* the skip link moves focus here; it is not an interactive control */
+    outline: none;
+    /* the skip link moves focus here; it is not an interactive control */
 }
 
 /* ---- Forms ---- */
 label {
     display: block;
+    margin-bottom: var(--space-1);
     font-weight: 600;
+    font-size: var(--text-sm);
 }
 
 input,
@@ -80,30 +93,41 @@ textarea {
     min-height: var(--control-height);
     padding: var(--space-2) var(--space-3);
     border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius);
+    border-radius: var(--radius-sm);
     background: var(--color-surface);
     color: var(--color-text);
     font: inherit;
+    transition: border-color 0.12s, box-shadow 0.12s;
 }
+
+input:hover:not(:disabled),
+select:hover:not(:disabled),
+textarea:hover:not(:disabled) {
+    border-color: var(--color-text-muted);
+}
+
 textarea {
-    min-height: 7rem;
+    min-height: 6.5rem;
     resize: vertical;
 }
+
 input[type='checkbox'] {
-    width: 1.25rem;
-    min-height: 1.25rem;
-    height: 1.25rem;
+    width: 1.125rem;
+    min-height: 1.125rem;
+    height: 1.125rem;
     margin: 0;
     padding: 0;
     accent-color: var(--color-primary);
     flex: none;
 }
+
 input[aria-invalid='true'],
 select[aria-invalid='true'],
 textarea[aria-invalid='true'] {
     border-color: var(--color-error-border);
-    border-width: 2px;
+    box-shadow: inset 0 0 0 1px var(--color-error-border);
 }
+
 input:disabled,
 select:disabled,
 textarea:disabled {
@@ -111,64 +135,116 @@ textarea:disabled {
     color: var(--color-disabled-text);
     cursor: not-allowed;
 }
+
 select {
     width: auto;
     min-width: 0;
 }
+
 form select,
 form input,
 form textarea {
     width: 100%;
 }
 
-/* ---- Buttons ---- */
+/* ---- Buttons ----
+ * Secondary is the default look. `primary` marks the one main action of a page,
+ * `danger-quiet` starts a destructive action, `danger` confirms it, `ghost` is a quiet link-like action. */
 button {
     min-height: var(--control-height);
     padding: var(--space-2) var(--space-4);
     border: 1px solid var(--color-border-strong);
-    border-radius: var(--radius);
+    border-radius: var(--radius-sm);
     background: var(--color-surface);
     color: var(--color-text);
     font: inherit;
     font-weight: 600;
     line-height: 1.2;
     cursor: pointer;
+    transition: background-color 0.12s, border-color 0.12s, box-shadow 0.12s;
 }
+
 button:hover:not(:disabled) {
     background: var(--color-surface-muted);
 }
-button[type='submit'],
+
+button:active:not(:disabled) {
+    background: var(--color-border);
+}
+
 button.primary {
     background: var(--color-primary);
     border-color: var(--color-primary);
     color: var(--color-on-primary);
+    box-shadow: var(--shadow);
 }
-button[type='submit']:hover:not(:disabled),
+
 button.primary:hover:not(:disabled) {
     background: var(--color-primary-hover);
     border-color: var(--color-primary-hover);
 }
+
 button.danger {
     background: var(--color-danger);
     border-color: var(--color-danger);
     color: var(--color-on-danger);
 }
+
 button.danger:hover:not(:disabled) {
     background: var(--color-danger-hover);
     border-color: var(--color-danger-hover);
 }
+
 button.danger-quiet {
-    border-color: var(--color-danger);
+    border-color: var(--color-border-strong);
     color: var(--color-danger);
 }
+
+button.danger-quiet:hover:not(:disabled) {
+    background: var(--color-danger-zone-bg);
+    border-color: var(--color-danger);
+}
+
+button.ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--color-link);
+}
+
+button.ghost:hover:not(:disabled) {
+    background: var(--color-primary-soft);
+}
+
 button:disabled {
     background: var(--color-disabled-bg);
     border-color: var(--color-disabled-bg);
     color: var(--color-disabled-text);
+    box-shadow: none;
     cursor: not-allowed;
 }
 
+/* A button whose work is running shows a spinner after its label */
+button[aria-busy='true']::after {
+    content: '';
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-left: var(--space-2);
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    vertical-align: -0.1em;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 @media (pointer: coarse) {
+
     button,
     input:not([type='checkbox']),
     select {
@@ -177,6 +253,7 @@ button:disabled {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {
