@@ -55,7 +55,8 @@ describe('BoardsSection list', () => {
         expect(await screen.findByRole('heading', { name: 'No boards yet' })).toBeInTheDocument();
         expect(screen.getByText('0 of 5 boards')).toBeInTheDocument();
         expect(screen.queryByRole('list', { name: 'Boards' })).not.toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Create board' })).toBeEnabled();
+        expect(screen.getByRole('button', { name: 'New board' })).toBeEnabled();
+        expect(screen.queryByRole('form', { name: 'Create a board' })).not.toBeInTheDocument();
         expect(posts).toBe(0);
     });
 
@@ -65,15 +66,15 @@ describe('BoardsSection list', () => {
         expect(within(await list()).getAllByRole('listitem')).toHaveLength(5);
         expect(screen.getByText('5 of 5 boards')).toBeInTheDocument();
         expect(screen.getByText(/has the maximum of 5 boards/)).toBeInTheDocument();
-        expect(screen.getByLabelText('Board name')).toBeDisabled();
-        expect(screen.getByRole('button', { name: 'Create board' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'New board' })).toBeDisabled();
+        expect(screen.queryByRole('form', { name: 'Create a board' })).not.toBeInTheDocument();
     });
 
     it('lets a member create boards too', async () => {
         server.use(workspaceHandler('member'), http.get(boardsUrl, () => HttpResponse.json({ items: [] })));
         open();
         expect(await screen.findByRole('heading', { name: 'No boards yet' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Create board' })).toBeEnabled();
+        expect(screen.getByRole('button', { name: 'New board' })).toBeEnabled();
     });
 
     it('shows an error with a retry when the boards cannot be loaded', async () => {
@@ -111,12 +112,14 @@ describe('BoardsSection create', () => {
         open();
         await screen.findByRole('heading', { name: 'No boards yet' });
 
+        await user.click(screen.getByRole('button', { name: 'New board' }));
         await user.type(screen.getByLabelText('Board name'), '  Todo  ');
         await user.click(screen.getByRole('button', { name: 'Create board' }));
 
         expect(await screen.findByText('Board “Todo” created.')).toBeInTheDocument();
         expect(within(await list()).getByRole('link', { name: 'Todo' })).toBeInTheDocument();
-        expect(screen.getByLabelText('Board name')).toHaveValue('');
+        expect(screen.queryByRole('form', { name: 'Create a board' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'New board' })).toHaveFocus();
         expect(seen).toHaveLength(1);
         expect(seen[0]?.body).toEqual({ name: 'Todo' });
         expect(seen[0]?.key).toBeTruthy();
@@ -135,6 +138,7 @@ describe('BoardsSection create', () => {
         open();
         await screen.findByRole('heading', { name: 'No boards yet' });
 
+        await user.click(screen.getByRole('button', { name: 'New board' }));
         await user.click(screen.getByRole('button', { name: 'Create board' }));
         expect(screen.getByRole('alert')).toHaveTextContent('Enter a board name.');
 
@@ -156,6 +160,7 @@ describe('BoardsSection create', () => {
         const user = userEvent.setup();
         open();
         await screen.findByRole('heading', { name: 'No boards yet' });
+        await user.click(screen.getByRole('button', { name: 'New board' }));
         await user.type(screen.getByLabelText('Board name'), 'Odd');
         await user.click(screen.getByRole('button', { name: 'Create board' }));
         expect(await screen.findByRole('alert')).toHaveTextContent('Name is not allowed.');
@@ -176,6 +181,7 @@ describe('BoardsSection create', () => {
         await list();
         expect(screen.getByText('4 of 5 boards')).toBeInTheDocument();
 
+        await user.click(screen.getByRole('button', { name: 'New board' }));
         await user.type(screen.getByLabelText('Board name'), 'Sixth');
         await user.click(screen.getByRole('button', { name: 'Create board' }));
 
@@ -200,6 +206,7 @@ describe('BoardsSection create', () => {
         open();
         await screen.findByRole('heading', { name: 'No boards yet' });
 
+        await user.click(screen.getByRole('button', { name: 'New board' }));
         await user.type(screen.getByLabelText('Board name'), 'Todo');
         await user.click(screen.getByRole('button', { name: 'Create board' }));
         expect(await screen.findByRole('alert')).toHaveTextContent('will not create a duplicate');
@@ -226,8 +233,42 @@ describe('BoardsSection create', () => {
         const user = userEvent.setup();
         open();
         await screen.findByRole('heading', { name: 'No boards yet' });
+        await user.click(screen.getByRole('button', { name: 'New board' }));
         await user.type(screen.getByLabelText('Board name'), 'Todo');
         await user.click(screen.getByRole('button', { name: 'Create board' }));
         expect(await screen.findByRole('heading', { name: 'Workspace not available' })).toBeInTheDocument();
+    });
+});
+
+describe('BoardsSection new board button', () => {
+    it('keeps the form closed until “New board” is pressed, and closes it again on Cancel or Escape', async () => {
+        server.use(http.get(boardsUrl, () => HttpResponse.json({ items: [boardFixture()] })));
+        const user = userEvent.setup();
+        open();
+        await list();
+        const button = screen.getByRole('button', { name: 'New board' });
+        expect(button).toHaveAttribute('aria-expanded', 'false');
+        expect(screen.queryByRole('form', { name: 'Create a board' })).not.toBeInTheDocument();
+
+        await user.click(button);
+        expect(button).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByLabelText('Board name')).toHaveFocus();
+
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(screen.queryByRole('form', { name: 'Create a board' })).not.toBeInTheDocument();
+        expect(button).toHaveFocus();
+
+        await user.click(button);
+        await user.keyboard('{Escape}');
+        expect(screen.queryByRole('form', { name: 'Create a board' })).not.toBeInTheDocument();
+    });
+
+    it('sits in the section header, next to the title', async () => {
+        open();
+        const heading = await screen.findByRole('heading', { name: 'Boards' });
+        const button = screen.getByRole('button', { name: 'New board' });
+        expect(heading.parentElement).toHaveClass('section-head');
+        expect(heading.parentElement).toContainElement(button);
+        expect(button).toHaveClass('primary');
     });
 });

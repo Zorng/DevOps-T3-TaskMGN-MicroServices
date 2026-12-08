@@ -376,11 +376,6 @@ main ul.task-grid .row-actions>select {
     flex: 1 1 7rem;
 }
 
-.column main ul.task-grid,
-.column ul.task-grid {
-    grid-template-columns: 1fr;
-}
-
 .chip {
     display: inline-flex;
     align-items: center;
@@ -410,6 +405,191 @@ main ul.task-grid .row-actions>select {
     background: currentColor;
     -webkit-mask: var(--icon-calendar) center / contain no-repeat;
     mask: var(--icon-calendar) center / contain no-repeat;
+}
+
+/* ---- Kanban cards: one fixed look, the whole card opens the task ---- */
+main ul.kanban-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+}
+
+main ul.kanban-list>li {
+    position: relative;
+    display: block;
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    box-shadow: var(--shadow);
+    cursor: grab;
+    transition: border-color 0.12s, box-shadow 0.12s, opacity 0.12s;
+}
+
+main ul.kanban-list>li:first-child {
+    border-top: 1px solid var(--color-border);
+}
+
+main ul.kanban-list>li:hover,
+main ul.kanban-list>li:focus-within {
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-lift);
+}
+
+main ul.kanban-list>li.is-dragging {
+    opacity: 0.5;
+    cursor: grabbing;
+}
+
+main ul.kanban-list>li.is-moving {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+main ul.kanban-list>li:has(.kcard-link:focus-visible) {
+    outline: 3px solid var(--color-focus);
+}
+
+.kcard-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-height: 6.5rem;
+}
+
+.kcard-link {
+    display: block;
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.kcard-link:hover {
+    color: var(--color-link);
+}
+
+/* The whole card is the link */
+.kcard-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius);
+}
+
+.kcard-link:focus-visible {
+    outline-color: transparent;
+    /* the card draws the ring (above) */
+}
+
+.kcard-id {
+    display: block;
+    margin-bottom: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+
+.kcard-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    font-size: var(--text-md);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-tight);
+}
+
+/* The date stays on one line instead of wrapping inside the chip */
+.kcard-foot .chip {
+    flex: none;
+    white-space: nowrap;
+}
+
+.kcard-foot {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 1.75rem;
+    margin-top: auto;
+}
+
+.kcard-assignee {
+    display: inline-flex;
+    margin-left: auto;
+}
+
+.kcard-move {
+    position: relative;
+    /* above the card link, so the menu stays clickable */
+    z-index: 1;
+    flex: 0 1 6.5rem;
+    margin-left: auto;
+    font-size: var(--text-xs);
+    opacity: 0;
+    transition: opacity 0.12s;
+}
+
+.kcard-move+.kcard-assignee {
+    margin-left: 0;
+}
+
+main ul.kanban-list>li:hover .kcard-move,
+main ul.kanban-list>li:focus-within .kcard-move {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .kcard-move {
+        opacity: 1;
+    }
+}
+
+/* ---- Add item ---- */
+.column-add {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    margin-top: var(--space-1);
+    border-color: transparent;
+    background: transparent;
+    color: var(--color-text-muted);
+    text-align: left;
+}
+
+.column-add::before {
+    content: '+';
+    font-size: var(--text-md);
+    line-height: 1;
+}
+
+.column-add:hover:not(:disabled) {
+    background: var(--color-nav-hover-bg);
+    color: var(--color-text);
+}
+
+.column-compose {
+    flex: none;
+    margin-top: var(--space-1);
+}
+
+.column-compose>input {
+    max-width: none;
+}
+
+.column-compose>p[role='alert'] {
+    margin: var(--space-2) 0 0;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-sm);
+}
+
+.compose-actions {
+    display: flex;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
 }
 
 /* ---- Board tabs ---- */

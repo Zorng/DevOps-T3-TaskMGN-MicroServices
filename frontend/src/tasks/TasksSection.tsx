@@ -114,7 +114,23 @@ export function TasksSection({ workspace, board, boards, onStale }: TasksSection
     const [formVersion, setFormVersion] = useState(0);
     const [creating, setCreating] = useState(false);
     const [movingId, setMovingId] = useState<string | null>(null);
+    const [composing, setComposing] = useState(false);
     const pending = useRef<PendingCreate | null>(null);
+    const newButton = useRef<HTMLButtonElement>(null);
+    const wasComposing = useRef(false);
+
+    // Move focus into the form when it opens, and back to "New task" when it closes.
+    useEffect(() => {
+        if (composing) document.getElementById('new-task-title')?.focus();
+        else if (wasComposing.current) newButton.current?.focus();
+        wasComposing.current = composing;
+    }, [composing]);
+
+    function closeForm() {
+        setComposing(false);
+        setServerErrors({});
+        setFormMessage(null);
+    }
 
     useEffect(() => {
         const controller = new AbortController();
@@ -155,6 +171,7 @@ export function TasksSection({ workspace, board, boards, onStale }: TasksSection
                 text: `Task #${created.task.number} “${created.task.title}” created in ${destination}.`,
             });
             setFormVersion((n) => n + 1); // a fresh, empty form
+            setComposing(false);
             reload(); // read the list from the server instead of adding to it, so a retry cannot show twice
         } catch (caught) {
             const fields = serverFieldErrors(caught);
@@ -198,7 +215,18 @@ export function TasksSection({ workspace, board, boards, onStale }: TasksSection
 
     return (
         <section aria-labelledby="tasks-title">
-            <h2 id="tasks-title">Tasks</h2>
+            <div className="section-head">
+                <h2 id="tasks-title">Tasks</h2>
+                <button
+                    type="button"
+                    className="primary"
+                    ref={newButton}
+                    aria-expanded={composing}
+                    onClick={() => (composing ? closeForm() : setComposing(true))}
+                >
+                    New task
+                </button>
+            </div>
             {notice && <p role={notice.kind === 'error' ? 'alert' : 'status'}>{notice.text}</p>}
 
             {status === 'loading' && items.length === 0 && <LoadingState label="Loading tasks…" />}
@@ -225,30 +253,35 @@ export function TasksSection({ workspace, board, boards, onStale }: TasksSection
                 </button>
             )}
 
-            <h3>New task</h3>
-            {membersError && (
-                <p>
-                    {`Members could not be loaded, so tasks cannot be assigned right now. ${membersError} `}
-                    <button type="button" onClick={reloadMembers}>
-                        Reload members
-                    </button>
-                </p>
+            {composing && (
+                <>
+                    <h3>New task</h3>
+                {membersError && (
+                    <p>
+                        {`Members could not be loaded, so tasks cannot be assigned right now. ${membersError} `}
+                        <button type="button" onClick={reloadMembers}>
+                            Reload members
+                        </button>
+                    </p>
+                )}
+                <TaskForm
+                    key={formVersion}
+                    idPrefix="new-task"
+                    label="Create a task"
+                    initial={{ boardId: board.id, title: '', description: '', assigneeId: '', startDate: '', dueDate: '' }}
+                    boards={boards}
+                    members={members ?? []}
+                    submitLabel="Create task"
+                    primary
+                    busy={creating}
+                    serverErrors={serverErrors}
+                    onCancel={closeForm}
+                    onSubmit={(input) => void handleCreate(input)}
+                >
+                    {formMessage && <p role="alert">{formMessage}</p>}
+                </TaskForm>
+                </>
             )}
-            <TaskForm
-                key={formVersion}
-                idPrefix="new-task"
-                label="Create a task"
-                initial={{ boardId: board.id, title: '', description: '', assigneeId: '', startDate: '', dueDate: '' }}
-                boards={boards}
-                members={members ?? []}
-                submitLabel="Create task"
-                primary
-                busy={creating}
-                serverErrors={serverErrors}
-                onSubmit={(input) => void handleCreate(input)}
-            >
-                {formMessage && <p role="alert">{formMessage}</p>}
-            </TaskForm>
         </section>
     );
 }
