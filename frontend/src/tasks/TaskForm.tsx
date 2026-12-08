@@ -31,6 +31,8 @@ interface TaskFormProps {
     heading?: string;
     /** Make the submit button the page's main action (the create form), not a secondary one. */
     primary?: boolean;
+    /** When given, a Cancel button is shown and Escape closes the form. */
+    onCancel?: () => void;
     /** Anything to show next to the button (a failure, or a success note). */
     children?: ReactNode;
     onSubmit: (input: TaskInput) => void;
@@ -48,6 +50,7 @@ export function TaskForm({
     serverErrors,
     heading,
     primary = false,
+    onCancel,
     children,
     onSubmit,
 }: TaskFormProps) {
@@ -83,12 +86,20 @@ export function TaskForm({
     const assigneeIsMember = !currentAssignee || members.some((member) => member.user.id === currentAssignee.id);
 
     return (
-        <form onSubmit={handleSubmit} noValidate aria-label={label}>
+        <form
+            onSubmit={handleSubmit}
+            noValidate
+            aria-label={label}
+            onKeyDown={(event) => {
+                if (onCancel && event.key === 'Escape') onCancel();
+            }}
+        >
             {heading && <h2>{heading}</h2>}
             <label htmlFor={id('title')}>Title</label>
             <input
                 id={id('title')}
                 value={values.title}
+                placeholder="What needs to be done?"
                 autoComplete="off"
                 onChange={(event) => set('title', event.target.value)}
                 {...errorProps('title')}
@@ -119,6 +130,7 @@ export function TaskForm({
             <textarea
                 id={id('description')}
                 value={values.description}
+                placeholder="Add a description..."
                 onChange={(event) => set('description', event.target.value)}
                 {...errorProps('description')}
             />
@@ -164,9 +176,16 @@ export function TaskForm({
             />
             {fieldError('due_date')}
 
-            <button type="submit" className={primary ? 'primary' : undefined} disabled={busy} aria-busy={busy}>
-                {submitLabel}
-            </button>
+            <div className="form-actions">
+                <button type="submit" className={primary ? 'primary' : undefined} disabled={busy} aria-busy={busy}>
+                    {submitLabel}
+                </button>
+                {onCancel && (
+                    <button type="button" disabled={busy} onClick={onCancel}>
+                        Cancel
+                    </button>
+                )}
+            </div>
             {children}
         </form>
     );

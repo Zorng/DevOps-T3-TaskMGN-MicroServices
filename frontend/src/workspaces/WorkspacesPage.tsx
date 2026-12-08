@@ -117,6 +117,8 @@ export function WorkspacesPage() {
                 <label htmlFor="workspace-name">Workspace name</label>
                 <input
                     id="workspace-name"
+                    placeholder="Enter workspace name..."
+                    autoComplete="off"
                     value={name}
                     onChange={(event) => setName(event.target.value)}
                     aria-invalid={formError !== null}

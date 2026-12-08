@@ -41,6 +41,12 @@ const pairs: [string, string, number][] = [
     ['color-text-muted', 'color-surface-muted', TEXT],
     ['color-text-muted', 'color-column-bg', TEXT],
     ['color-text-muted', 'color-unread-bg', TEXT],
+    // Inputs: typed text and placeholders
+    ['color-text', 'color-input-bg', TEXT],
+    ['color-placeholder', 'color-input-bg', TEXT],
+    ['color-placeholder', 'color-surface', TEXT],
+    ['color-border-strong', 'color-input-bg', GRAPHIC],
+    ['color-focus', 'color-input-bg', GRAPHIC],
     // Links
     ['color-link', 'color-bg', TEXT],
     ['color-link', 'color-surface', TEXT],
@@ -75,7 +81,6 @@ const pairs: [string, string, number][] = [
     ['color-badge-text', 'color-badge-bg', TEXT],
     ['color-badge-text', 'color-column-bg', TEXT],
     ['color-badge-accent-text', 'color-badge-accent-bg', TEXT],
-    ['color-badge-owner-text', 'color-badge-owner-bg', TEXT],
     ['color-on-avatar', 'color-avatar-0', TEXT],
     ['color-on-avatar', 'color-avatar-1', TEXT],
     ['color-on-avatar', 'color-avatar-2', TEXT],

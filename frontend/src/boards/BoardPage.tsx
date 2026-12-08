@@ -84,11 +84,19 @@ function RenameBoardForm({
     etag,
     onStale,
     onRenamed,
-}: ControlProps & { onRenamed: (updated: VersionedBoard) => void }) {
+    onClose,
+}: ControlProps & { onRenamed: (updated: VersionedBoard) => void; onClose: () => void }) {
     const { client } = useAuth();
     const [name, setName] = useState(board.name);
-    const [message, setMessage] = useState<{ kind: 'error' | 'ok'; text: string } | null>(null);
+    const [message, setMessage] = useState<{ kind: 'error'; text: string } | null>(null);
     const [busy, setBusy] = useState(false);
+    const input = useRef<HTMLInputElement>(null);
+
+    // Start with the current name selected, ready to be replaced.
+    useEffect(() => {
+        input.current?.focus();
+        input.current?.select();
+    }, []);
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -106,8 +114,6 @@ function RenameBoardForm({
         setMessage(null);
         try {
             const updated = await renameBoard(client, workspaceId, board.id, check.name, etag);
-            setName(updated.board.name);
-            setMessage({ kind: 'ok', text: 'Board renamed.' });
             onRenamed(updated);
         } catch (error) {
             const reread = needsReread(error);
@@ -120,22 +126,36 @@ function RenameBoardForm({
     }
 
     return (
-        <form onSubmit={handleSubmit} noValidate aria-label="Rename board">
-            <h2>Rename this board</h2>
-            <label htmlFor="rename-board">Board name</label>
+        <form
+            className="inline-edit"
+            onSubmit={handleSubmit}
+            noValidate
+            aria-label="Rename board"
+            onKeyDown={(event) => {
+                if (event.key === 'Escape') onClose();
+            }}
+        >
+            <label htmlFor="rename-board" className="sr-only">
+                Board name
+            </label>
             <input
                 id="rename-board"
+                ref={input}
                 value={name}
+                placeholder="Enter board name..."
                 autoComplete="off"
                 onChange={(event) => setName(event.target.value)}
-                aria-invalid={message?.kind === 'error'}
+                aria-invalid={message !== null}
                 aria-describedby={message ? 'rename-board-message' : undefined}
             />
-            <button type="submit" disabled={busy} aria-busy={busy}>
-                Rename board
+            <button type="submit" className="primary" disabled={busy} aria-busy={busy}>
+                Save
+            </button>
+            <button type="button" disabled={busy} onClick={onClose}>
+                Cancel
             </button>
             {message && (
-                <p id="rename-board-message" role={message.kind === 'error' ? 'alert' : 'status'}>
+                <p id="rename-board-message" role="alert">
                     {message.text}
                 </p>
             )}
@@ -227,6 +247,16 @@ export function BoardPage() {
     const navigate = useNavigate();
     const [view, setView] = useState<View>({ kind: 'loading' });
     const [reloads, setReloads] = useState(0);
+    const [editing, setEditing] = useState(false);
+    const [notice, setNotice] = useState<string | null>(null);
+    const editButton = useRef<HTMLButtonElement>(null);
+    const wasEditing = useRef(false);
+
+    // Return focus to the pencil when the rename closes.
+    useEffect(() => {
+        if (wasEditing.current && !editing) editButton.current?.focus();
+        wasEditing.current = editing;
+    }, [editing]);
 
     useEffect(() => {
         if (!workspaceId || !boardId) {
@@ -301,30 +331,50 @@ export function BoardPage() {
                 </ul>
             </nav>
             <div className="page-head">
-                <h1>{board.name}</h1>
+                {editing ? (
+                    <RenameBoardForm
+                        key={board.id}
+                        workspaceId={workspace.id}
+                        board={board}
+                        etag={etag}
+                        onStale={refresh}
+                        onClose={() => setEditing(false)}
+                        onRenamed={(updated) => {
+                            setView({
+                                kind: 'ready',
+                                workspace,
+                                board: updated.board,
+                                etag: updated.etag,
+                                boards: boards.map((item) => (item.id === updated.board.id ? updated.board : item)),
+                            });
+                            setNotice('Board renamed.');
+                            setEditing(false);
+                        }}
+                    />
+                ) : (
+                    <div className="title-row">
+                        <h1>{board.name}</h1>
+                        <button
+                            type="button"
+                            className="icon-button icon-pencil"
+                            ref={editButton}
+                            aria-label="Rename board"
+                            title="Rename board"
+                            onClick={() => {
+                                setNotice(null);
+                                setEditing(true);
+                            }}
+                        />
+                    </div>
+                )}
                 <Link className="button" to={`/workspaces/${encodeURIComponent(workspace.id)}/board`}>
                     Open board view
                 </Link>
             </div>
+            {notice && <p role="status">{notice}</p>}
             <TasksSection key={`tasks-${board.id}`} workspace={workspace} board={board} boards={boards} onStale={refresh} />
 
             <div className="settings-zone">
-            <RenameBoardForm
-                key={board.id}
-                workspaceId={workspace.id}
-                board={board}
-                etag={etag}
-                onStale={refresh}
-                onRenamed={(updated) =>
-                    setView({
-                        kind: 'ready',
-                        workspace,
-                        board: updated.board,
-                        etag: updated.etag,
-                        boards: boards.map((item) => (item.id === updated.board.id ? updated.board : item)),
-                    })
-                }
-            />
             {isOwner ? (
                 <DeleteBoardPanel
                     key={`delete-${board.id}`}

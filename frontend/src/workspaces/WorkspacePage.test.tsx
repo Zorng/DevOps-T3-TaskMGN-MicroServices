@@ -88,16 +88,19 @@ describe('WorkspacePage rename', () => {
         open();
         await screen.findByRole('heading', { name: 'DevOps Team' });
 
+        await user.click(screen.getByRole('button', { name: 'Rename workspace' }));
         const input = screen.getByLabelText('Workspace name');
         await user.clear(input);
         await user.type(input, '  Renamed  ');
-        await user.click(screen.getByRole('button', { name: 'Rename workspace' }));
+        await user.click(screen.getByRole('button', { name: 'Save' }));
         expect(await screen.findByRole('heading', { name: 'Renamed' })).toBeInTheDocument();
         expect(screen.getByRole('status')).toHaveTextContent('Workspace renamed.');
 
-        await user.clear(input);
-        await user.type(input, 'Renamed again');
         await user.click(screen.getByRole('button', { name: 'Rename workspace' }));
+        const again = screen.getByLabelText('Workspace name');
+        await user.clear(again);
+        await user.type(again, 'Renamed again');
+        await user.click(screen.getByRole('button', { name: 'Save' }));
         expect(await screen.findByRole('heading', { name: 'Renamed again' })).toBeInTheDocument();
 
         expect(seen).toEqual([
@@ -119,13 +122,14 @@ describe('WorkspacePage rename', () => {
         open();
         await screen.findByRole('heading', { name: 'DevOps Team' });
 
+        await user.click(screen.getByRole('button', { name: 'Rename workspace' }));
         const input = screen.getByLabelText('Workspace name');
         await user.clear(input);
-        await user.click(screen.getByRole('button', { name: 'Rename workspace' }));
+        await user.click(screen.getByRole('button', { name: 'Save' }));
         expect(screen.getByRole('alert')).toHaveTextContent('Enter a workspace name.');
 
         await user.type(input, 'DevOps Team');
-        await user.click(screen.getByRole('button', { name: 'Rename workspace' }));
+        await user.click(screen.getByRole('button', { name: 'Save' }));
         expect(screen.getByRole('alert')).toHaveTextContent('Enter a different name');
         expect(patches).toBe(0);
     });
@@ -142,10 +146,11 @@ describe('WorkspacePage rename', () => {
         const user = userEvent.setup();
         open();
         await screen.findByRole('heading', { name: 'DevOps Team' });
+        await user.click(screen.getByRole('button', { name: 'Rename workspace' }));
         const input = screen.getByLabelText('Workspace name');
         await user.clear(input);
         await user.type(input, 'Bad');
-        await user.click(screen.getByRole('button', { name: 'Rename workspace' }));
+        await user.click(screen.getByRole('button', { name: 'Save' }));
         expect(await screen.findByRole('alert')).toHaveTextContent('Name is not allowed.');
     });
 
@@ -171,17 +176,17 @@ describe('WorkspacePage rename', () => {
         open();
         await screen.findByRole('heading', { name: 'DevOps Team' });
 
+        await user.click(screen.getByRole('button', { name: 'Rename workspace' }));
         const input = screen.getByLabelText('Workspace name');
         await user.clear(input);
         await user.type(input, 'My rename');
-        await user.click(screen.getByRole('button', { name: 'Rename workspace' }));
+        await user.click(screen.getByRole('button', { name: 'Save' }));
 
-        expect(await screen.findByRole('heading', { name: 'Changed by teammate' })).toBeInTheDocument();
-        expect(screen.getByRole('alert')).toHaveTextContent('changed by someone else');
+        expect(await screen.findByRole('alert')).toHaveTextContent('changed by someone else');
         expect(screen.getByRole('alert')).toHaveTextContent('latest version');
         expect(input).toHaveValue('My rename');
 
-        await user.click(screen.getByRole('button', { name: 'Rename workspace' }));
+        await user.click(screen.getByRole('button', { name: 'Save' }));
         expect(await screen.findByRole('heading', { name: 'My rename' })).toBeInTheDocument();
         expect(ifMatches).toEqual(['"2"', '"5"']);
     });
@@ -194,10 +199,11 @@ describe('WorkspacePage rename', () => {
         const user = userEvent.setup();
         open();
         await screen.findByRole('heading', { name: 'DevOps Team' });
+        await user.click(screen.getByRole('button', { name: 'Rename workspace' }));
         const input = screen.getByLabelText('Workspace name');
         await user.clear(input);
         await user.type(input, 'Anything');
-        await user.click(screen.getByRole('button', { name: 'Rename workspace' }));
+        await user.click(screen.getByRole('button', { name: 'Save' }));
         expect(await screen.findByRole('heading', { name: 'Workspace not available' })).toBeInTheDocument();
     });
 });

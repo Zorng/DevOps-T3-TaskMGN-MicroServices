@@ -171,6 +171,7 @@ export function InvitationsSection({ workspace, onChanged, onGone }: Invitations
                 <label htmlFor="invite-email">Email address</label>
                 <input
                     id="invite-email"
+                    placeholder="Enter their email address..."
                     type="text"
                     inputMode="email"
                     autoComplete="off"
