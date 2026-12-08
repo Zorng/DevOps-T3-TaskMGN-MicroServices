@@ -140,11 +140,12 @@ resource "oci_core_instance" "backend" {
   metadata = {
     ssh_authorized_keys = file(pathexpand(var.ssh_public_key_path))
     user_data = base64encode(templatefile("${path.module}/cloud-init.yaml.tftpl", {
-      repo_url        = var.repo_url
-      repo_ref        = var.repo_ref
-      domain_name     = var.domain_name
-      frontend_origin = var.frontend_origin
-      acme_email      = var.acme_email
+      repo_url                  = var.repo_url
+      repo_ref                  = var.repo_ref
+      identity_google_client_id = var.identity_google_client_id
+      domain_name               = var.domain_name
+      frontend_origin           = var.frontend_origin
+      acme_email                = var.acme_email
     }))
   }
 

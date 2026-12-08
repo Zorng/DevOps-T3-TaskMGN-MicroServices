@@ -115,3 +115,14 @@ variable "repo_ref" {
   type        = string
   default     = "main"
 }
+
+variable "identity_google_client_id" {
+  description = "Public Google OAuth web client ID written to the VM's Identity environment on first boot. Empty leaves Google sign-in unconfigured."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.identity_google_client_id == "" || can(regex("^[A-Za-z0-9-]+\\.apps\\.googleusercontent\\.com$", var.identity_google_client_id))
+    error_message = "identity_google_client_id must be a Google OAuth web client ID ending in .apps.googleusercontent.com, or empty."
+  }
+}

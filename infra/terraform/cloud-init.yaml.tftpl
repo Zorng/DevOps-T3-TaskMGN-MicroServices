@@ -1,7 +1,7 @@
 #cloud-config
 # First-boot configuration for the backend VM. Rendered by Terraform: only the
-# template values (repo_url, repo_ref, domain_name, frontend_origin, acme_email) are
-# filled in; every other dollar sign here is shell syntax.
+# template values (repo_url, repo_ref, identity_google_client_id, domain_name,
+# frontend_origin, acme_email) are filled in; every other dollar sign here is shell syntax.
 hostname: taskmgn
 timezone: UTC
 package_update: true
@@ -70,6 +70,10 @@ write_files:
       fi
       # Random passwords are generated here on the VM, so no secret is ever in Terraform.
       sudo -u ubuntu python3 /opt/taskmgn/infra/scripts/setup_env.py
+      # This OAuth client ID is public configuration; the actual value is kept in ignored terraform.tfvars.
+      if [ -n "${identity_google_client_id}" ]; then
+        sed -i "s|^IDENTITY_GOOGLE_CLIENT_ID=.*|IDENTITY_GOOGLE_CLIENT_ID=${identity_google_client_id}|" /opt/taskmgn/infra/.env
+      fi
       if [ -n "${frontend_origin}" ]; then
         # Allow the real frontend: exact origin, dots written as [.] for the gateway.
         cors=$(printf '%s' "${frontend_origin}" | sed 's/\./[.]/g')

@@ -41,6 +41,17 @@ sudo iptables -L INPUT -n | grep -E "dpt:(80|443)"
 
 Log out and in again once so your user picks up the `docker` group.
 
+On first boot, cloud-init copies `identity_google_client_id` from the ignored
+`terraform.tfvars` into `/opt/taskmgn/infra/.env` as `IDENTITY_GOOGLE_CLIENT_ID`.
+This is a public OAuth client ID, not a client secret; use the same ID for the
+frontend's `VITE_GOOGLE_CLIENT_ID` in Netlify. The frontend value is configured
+separately in Netlify and takes effect after a new frontend build/deploy.
+
+Terraform ignores changes to the VM's cloud-init `user_data`, so changing this
+input does not update an already-created VM. The existing VM's environment must
+still be changed separately; this wiring supplies the value when a new instance
+is first provisioned.
+
 ## Capacity and cost
 
 - Always Free Arm capacity is often unavailable. If `apply` fails with "Out of host

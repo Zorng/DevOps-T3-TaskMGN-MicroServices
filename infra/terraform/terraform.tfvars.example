@@ -12,6 +12,10 @@ region = "ap-singapore-1"
 # Your own public IP with /32, e.g. from https://ifconfig.me . Only this address may SSH.
 admin_cidr = "203.0.113.7/32"
 
+# Public Google OAuth web client ID. Use the same ID as Netlify's VITE_GOOGLE_CLIENT_ID.
+# Leave empty to configure Google sign-in later on the VM.
+identity_google_client_id = ""
+
 # Optional (defaults shown):
 # ocpus          = 2
 # memory_gb      = 12
