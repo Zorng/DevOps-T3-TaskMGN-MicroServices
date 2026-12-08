@@ -55,7 +55,18 @@ export function BoardsSection({ workspace, onChanged, onGone }: BoardsSectionPro
     const [formError, setFormError] = useState<string | null>(null);
     const [notice, setNotice] = useState<string | null>(() => noticeFromState(location.state));
     const [creating, setCreating] = useState(false);
+    const [composing, setComposing] = useState(false);
     const pending = useRef<PendingCreate | null>(null);
+    const newButton = useRef<HTMLButtonElement>(null);
+    const nameInput = useRef<HTMLInputElement>(null);
+    const wasComposing = useRef(false);
+
+    // Move focus into the field when the form opens, and back to "New board" when it closes.
+    useEffect(() => {
+        if (composing) nameInput.current?.focus();
+        else if (wasComposing.current) newButton.current?.focus();
+        wasComposing.current = composing;
+    }, [composing]);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -101,6 +112,7 @@ export function BoardsSection({ workspace, onChanged, onGone }: BoardsSectionPro
             const created = await current.create.send();
             pending.current = null;
             setName('');
+            setComposing(false);
             setNotice(`Board “${created.board.name}” created.`);
             refresh();
         } catch (caught) {
@@ -117,9 +129,26 @@ export function BoardsSection({ workspace, onChanged, onGone }: BoardsSectionPro
     const boards = list.kind === 'ready' ? list.boards : [];
     const full = boards.length >= BOARD_LIMIT;
 
+    function closeForm() {
+        setComposing(false);
+        setFormError(null);
+    }
+
     return (
         <section aria-labelledby="boards-title">
-            <h2 id="boards-title">Boards</h2>
+            <div className="section-head">
+                <h2 id="boards-title">Boards</h2>
+                <button
+                    type="button"
+                    className="primary"
+                    ref={newButton}
+                    aria-expanded={composing}
+                    disabled={list.kind !== 'ready' || full}
+                    onClick={() => (composing ? closeForm() : setComposing(true))}
+                >
+                    New board
+                </button>
+            </div>
             <p>
                 Each board is a task status in this workspace, such as Todo or Done. A workspace can have up to{' '}
                 {BOARD_LIMIT} boards. Owners and members can create and rename them; only the owner can delete one.
@@ -135,7 +164,7 @@ export function BoardsSection({ workspace, onChanged, onGone }: BoardsSectionPro
                     {boards.length === 0 ? (
                         <EmptyState
                             title="No boards yet"
-                            message="This workspace has no boards. Create the first one below, for example Todo."
+                            message="This workspace has no boards. Use “New board” to create the first one, for example Todo."
                         />
                     ) : (
                         <ul aria-label="Boards" className="card-grid board-grid">
@@ -150,27 +179,42 @@ export function BoardsSection({ workspace, onChanged, onGone }: BoardsSectionPro
                     {full && (
                         <p>This workspace has the maximum of {BOARD_LIMIT} boards. Delete a board to create another.</p>
                     )}
-                    <form onSubmit={handleCreate} noValidate aria-label="Create a board">
-                        <label htmlFor="new-board-name">Board name</label>
-                        <input
-                            id="new-board-name"
-                            placeholder="Enter board name..."
-                            value={name}
-                            autoComplete="off"
-                            disabled={full}
-                            onChange={(event) => setName(event.target.value)}
-                            aria-invalid={formError !== null}
-                            aria-describedby={formError ? 'new-board-error' : undefined}
-                        />
-                        <button type="submit" disabled={creating || full} aria-busy={creating}>
-                            Create board
-                        </button>
-                        {formError && (
-                            <p id="new-board-error" role="alert">
-                                {formError}
-                            </p>
-                        )}
-                    </form>
+                    {composing && (
+                        <form
+                            onSubmit={handleCreate}
+                            noValidate
+                            aria-label="Create a board"
+                            onKeyDown={(event) => {
+                                if (event.key === 'Escape' && !creating) closeForm();
+                            }}
+                        >
+                            <label htmlFor="new-board-name">Board name</label>
+                            <input
+                                id="new-board-name"
+                                ref={nameInput}
+                                placeholder="Enter board name..."
+                                value={name}
+                                autoComplete="off"
+                                disabled={full}
+                                onChange={(event) => setName(event.target.value)}
+                                aria-invalid={formError !== null}
+                                aria-describedby={formError ? 'new-board-error' : undefined}
+                            />
+                            <div className="form-actions">
+                                <button type="submit" className="primary" disabled={creating || full} aria-busy={creating}>
+                                    Create board
+                                </button>
+                                <button type="button" disabled={creating} onClick={closeForm}>
+                                    Cancel
+                                </button>
+                            </div>
+                            {formError && (
+                                <p id="new-board-error" role="alert">
+                                    {formError}
+                                </p>
+                            )}
+                        </form>
+                    )}
                 </>
             )}
         </section>

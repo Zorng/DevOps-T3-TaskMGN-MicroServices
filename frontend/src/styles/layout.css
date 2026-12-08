@@ -287,7 +287,8 @@ main>form,
 }
 
 main>section>h2,
-.task-main>section>h2 {
+.task-main>section>h2,
+.section-head>h2 {
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -297,7 +298,8 @@ main>section>h2,
 }
 
 main>section>h2::before,
-.task-main>section>h2::before {
+.task-main>section>h2::before,
+.section-head>h2::before {
     content: '';
     flex: none;
     width: 1.125rem;
@@ -307,11 +309,13 @@ main>section>h2::before,
     mask: var(--icon) center / contain no-repeat;
 }
 
-section[aria-labelledby='boards-title']>h2 {
+section[aria-labelledby='boards-title']>h2,
+section[aria-labelledby='boards-title']>.section-head>h2 {
     --icon: var(--icon-columns);
 }
 
-section[aria-labelledby='tasks-title']>h2 {
+section[aria-labelledby='tasks-title']>h2,
+section[aria-labelledby='tasks-title']>.section-head>h2 {
     --icon: var(--icon-check-square);
 }
 
@@ -325,6 +329,29 @@ section[aria-labelledby*='invitation']>h2 {
 
 section[aria-labelledby*='comment']>h2 {
     --icon: var(--icon-message);
+}
+
+/* A section title with its main action at the top right, such as "New board" or "New task" */
+.section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-3);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.section-head>h2 {
+    margin: 0;
+    padding: 0;
+    border-bottom: 0;
+}
+
+.section-head>button {
+    min-height: var(--control-height-sm);
+    margin-inline-start: auto;
 }
 
 /* Headings without an icon keep their normal look */
@@ -688,29 +715,95 @@ dd {
     font-size: var(--text-base);
 }
 
-/* ---- Kanban: one column per board ---- */
+/* ---- Kanban: one column per board, laid out like a GitHub Projects board ---- */
+/* The board uses the full width of the content area; the columns scroll sideways inside .board-scroll. */
+main:has(.kanban-page) {
+    max-width: none;
+}
+
+.board-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.board-toolbar>input,
+.board-toolbar>select,
+.board-toolbar>button {
+    min-height: var(--control-height-sm);
+}
+
+.board-toolbar>input {
+    flex: 1 1 14rem;
+    width: auto;
+    max-width: 24rem;
+}
+
+.board-toolbar>select {
+    flex: 0 1 11rem;
+    width: auto;
+}
+
+.board-toolbar>.toolbar-reload {
+    margin-inline-start: auto;
+}
+
+.toolbar-hint {
+    margin: 0 0 var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+}
+
+/* The only scrolling area: the page itself never scrolls sideways. */
+.board-scroll {
+    max-width: 100%;
+    padding-bottom: var(--space-2);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+}
+
 .kanban {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-4);
-    align-items: start;
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    width: max-content;
+    min-width: 100%;
 }
 
 .column {
-    padding: var(--space-3);
+    display: flex;
+    flex: 1 0 22rem;
+    flex-direction: column;
+    min-width: 22rem;
+    max-width: 30rem;
+    max-height: calc(100vh - 15rem);
+    min-height: 9rem;
+    padding: var(--space-2);
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
     background: var(--color-column-bg);
+    transition: border-color 0.12s, background-color 0.12s;
+}
+
+.column.is-drop-target {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
 }
 
 .column-head {
     display: flex;
+    flex: none;
     align-items: center;
     gap: var(--space-2);
-    margin-bottom: var(--space-3);
+    padding: var(--space-1) var(--space-2) var(--space-2);
 }
 
 .column-head h2 {
+    min-width: 0;
     margin: 0;
     font-size: var(--text-base);
 }
@@ -721,6 +814,14 @@ dd {
     font-weight: var(--weight-medium);
 }
 
+/* The cards scroll inside their column when it is taller than the screen */
+.column-cards {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: var(--space-1);
+    overflow-y: auto;
+}
+
 .column-empty {
     margin: 0;
     padding: var(--space-5) var(--space-3);
@@ -729,6 +830,11 @@ dd {
     color: var(--color-text-muted);
     font-size: var(--text-sm);
     text-align: center;
+}
+
+.column-more {
+    width: 100%;
+    margin-top: var(--space-2);
 }
 
 .not-found {
@@ -745,10 +851,6 @@ dd {
 }
 
 @media (min-width: 48rem) {
-    .kanban {
-        grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
-    }
-
     .tiles {
         grid-template-columns: repeat(3, 1fr);
     }

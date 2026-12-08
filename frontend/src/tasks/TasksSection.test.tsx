@@ -158,12 +158,14 @@ describe('TasksSection create', () => {
         open();
         await screen.findByRole('heading', { name: 'No tasks' });
 
+        await user.click(screen.getByRole('button', { name: 'New task' }));
         await user.type(within(form()).getByLabelText('Title'), '  Write docs  ');
         await user.click(within(form()).getByRole('button', { name: 'Create task' }));
 
         expect(await screen.findByText('Task #1 “Write docs” created in Todo.')).toBeInTheDocument();
         expect(within(await taskList()).getAllByRole('listitem')).toHaveLength(1);
-        expect(within(form()).getByLabelText('Title')).toHaveValue('');
+        expect(screen.queryByRole('form', { name: 'Create a task' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'New task' })).toHaveFocus();
         expect(seen).toHaveLength(1);
         expect(seen[0]?.key).toBeTruthy();
         expect(seen[0]?.body).toEqual({
@@ -189,6 +191,7 @@ describe('TasksSection create', () => {
         await screen.findByRole('heading', { name: 'No tasks' });
         await waitFor(() => expect(memberReads).toBeGreaterThan(0));
 
+        await user.click(screen.getByRole('button', { name: 'New task' }));
         const assignee = within(form()).getByLabelText('Assignee');
         await waitFor(() =>
             expect(within(assignee).getAllByRole('option').map((option) => option.textContent)).toEqual([
@@ -228,6 +231,7 @@ describe('TasksSection create', () => {
         open();
         await screen.findByRole('heading', { name: 'No tasks' });
 
+        await user.click(screen.getByRole('button', { name: 'New task' }));
         await user.click(within(form()).getByRole('button', { name: 'Create task' }));
         expect(screen.getByText('Enter a title.')).toBeInTheDocument();
 
@@ -259,6 +263,7 @@ describe('TasksSection create', () => {
         open();
         await screen.findByRole('heading', { name: 'No tasks' });
         await waitFor(() => expect(memberReads).toBe(1));
+        await user.click(screen.getByRole('button', { name: 'New task' }));
         await user.type(within(form()).getByLabelText('Title'), 'Task');
         await user.click(within(form()).getByRole('button', { name: 'Create task' }));
 
@@ -286,6 +291,7 @@ describe('TasksSection create', () => {
         const user = userEvent.setup();
         open();
         await screen.findByRole('heading', { name: 'No tasks' });
+        await user.click(screen.getByRole('button', { name: 'New task' }));
         await user.type(within(form()).getByLabelText('Title'), 'Once');
         await user.click(within(form()).getByRole('button', { name: 'Create task' }));
         expect(await screen.findByText(/will not create a duplicate/)).toBeInTheDocument();
@@ -309,6 +315,7 @@ describe('TasksSection create', () => {
         open();
         await screen.findByRole('heading', { name: 'No tasks' });
         const before = boardReads;
+        await user.click(screen.getByRole('button', { name: 'New task' }));
         await user.type(within(form()).getByLabelText('Title'), 'Task');
         await user.click(within(form()).getByRole('button', { name: 'Create task' }));
         expect(await screen.findByText('That board no longer exists.')).toBeInTheDocument();
@@ -395,5 +402,37 @@ describe('TasksSection move', () => {
         await user.selectOptions(screen.getByLabelText('Destination board for task #1'), 'Done');
         await user.click(screen.getByRole('button', { name: 'Move task #1' }));
         expect(await screen.findByRole('alert')).toHaveTextContent('Task #1 is no longer available.');
+    });
+});
+
+describe('TasksSection new task button', () => {
+    it('keeps the form closed until “New task” is pressed, and closes it on Cancel or Escape', async () => {
+        const user = userEvent.setup();
+        open();
+        await screen.findByRole('heading', { name: 'No tasks' });
+        const button = screen.getByRole('button', { name: 'New task' });
+        expect(button).toHaveAttribute('aria-expanded', 'false');
+        expect(screen.queryByRole('form', { name: 'Create a task' })).not.toBeInTheDocument();
+
+        await user.click(button);
+        expect(button).toHaveAttribute('aria-expanded', 'true');
+        expect(within(form()).getByLabelText('Title')).toHaveFocus();
+
+        await user.click(within(form()).getByRole('button', { name: 'Cancel' }));
+        expect(screen.queryByRole('form', { name: 'Create a task' })).not.toBeInTheDocument();
+        expect(button).toHaveFocus();
+
+        await user.click(button);
+        await user.keyboard('{Escape}');
+        expect(screen.queryByRole('form', { name: 'Create a task' })).not.toBeInTheDocument();
+    });
+
+    it('sits in the section header as the primary action', async () => {
+        open();
+        const heading = await screen.findByRole('heading', { name: 'Tasks' });
+        const button = screen.getByRole('button', { name: 'New task' });
+        expect(heading.parentElement).toHaveClass('section-head');
+        expect(heading.parentElement).toContainElement(button);
+        expect(button).toHaveClass('primary');
     });
 });
