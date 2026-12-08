@@ -55,11 +55,19 @@ function RenameForm({
     onStale,
     onGone,
     onRenamed,
-}: OwnerControlProps & { onRenamed: (updated: VersionedWorkspace) => void }) {
+    onClose,
+}: OwnerControlProps & { onRenamed: (updated: VersionedWorkspace) => void; onClose: () => void }) {
     const { client } = useAuth();
     const [name, setName] = useState(workspace.name);
-    const [message, setMessage] = useState<{ kind: 'error' | 'ok'; text: string } | null>(null);
+    const [message, setMessage] = useState<{ kind: 'error'; text: string } | null>(null);
     const [busy, setBusy] = useState(false);
+    const input = useRef<HTMLInputElement>(null);
+
+    // Start with the current name selected, ready to be replaced.
+    useEffect(() => {
+        input.current?.focus();
+        input.current?.select();
+    }, []);
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -77,8 +85,6 @@ function RenameForm({
             setMessage(null);
         try {
             const updated = await renameWorkspace(client, workspace.id, check.name, etag);
-            setName(updated.workspace.name);
-            setMessage({ kind: 'ok', text: 'Workspace renamed.' });
             onRenamed(updated);
         } catch (error) {
             if (isNotFound(error)) {
@@ -96,21 +102,36 @@ function RenameForm({
     }
 
     return (
-        <form onSubmit={handleSubmit} noValidate aria-label="Rename workspace">
-            <h2>Rename this workspace</h2>
-            <label htmlFor="rename-workspace">Workspace name</label>
+        <form
+            className="inline-edit"
+            onSubmit={handleSubmit}
+            noValidate
+            aria-label="Rename workspace"
+            onKeyDown={(event) => {
+                if (event.key === 'Escape') onClose();
+            }}
+        >
+            <label htmlFor="rename-workspace" className="sr-only">
+                Workspace name
+            </label>
             <input
                 id="rename-workspace"
+                ref={input}
                 value={name}
+                placeholder="Enter workspace name..."
+                autoComplete="off"
                 onChange={(event) => setName(event.target.value)}
-                aria-invalid={message?.kind === 'error'}
+                aria-invalid={message !== null}
                 aria-describedby={message ? 'rename-message' : undefined}
             />
-            <button type="submit" disabled={busy} aria-busy={busy}>
-                Rename workspace
+            <button type="submit" className="primary" disabled={busy} aria-busy={busy}>
+                Save
+            </button>
+            <button type="button" disabled={busy} onClick={onClose}>
+                Cancel
             </button>
             {message && (
-                <p id="rename-message" role={message.kind === 'error' ? 'alert' : 'status'}>
+                <p id="rename-message" role="alert">
                     {message.text}
                 </p>
             )}
@@ -202,6 +223,16 @@ export function WorkspacePage() {
     const navigate = useNavigate();
     const [view, setView] = useState<View>({ kind: 'loading' });
     const [reloads, setReloads] = useState(0);
+    const [editing, setEditing] = useState(false);
+    const [notice, setNotice] = useState<string | null>(null);
+    const editButton = useRef<HTMLButtonElement>(null);
+    const wasEditing = useRef(false);
+
+    // Return focus to the pencil when the rename closes.
+    useEffect(() => {
+        if (wasEditing.current && !editing) editButton.current?.focus();
+        wasEditing.current = editing;
+    }, [editing]);
 
     useEffect(() => {
         if (!workspaceId) {
@@ -253,7 +284,38 @@ export function WorkspacePage() {
             </p>
             <div className="page-head">
                 <div>
-                    <h1>{workspace.name}</h1>
+                    {editing && isOwner ? (
+                        <RenameForm
+                            key={workspace.id}
+                            workspace={workspace}
+                            etag={etag}
+                            onStale={refresh}
+                            onGone={gone}
+                            onClose={() => setEditing(false)}
+                            onRenamed={(updated) => {
+                                setView({ kind: 'ready', workspace: updated.workspace, etag: updated.etag });
+                                setNotice('Workspace renamed.');
+                                setEditing(false);
+                            }}
+                        />
+                    ) : (
+                        <div className="title-row">
+                            <h1>{workspace.name}</h1>
+                            {isOwner && (
+                                <button
+                                    type="button"
+                                    className="icon-button icon-pencil"
+                                    ref={editButton}
+                                    aria-label="Rename workspace"
+                                    title="Rename workspace"
+                                    onClick={() => {
+                                        setNotice(null);
+                                        setEditing(true);
+                                    }}
+                                />
+                            )}
+                        </div>
+                    )}
                     <p>
                         {`Your role: ${isOwner ? 'Owner' : 'Member'} · ${workspace.member_count} of ${WORKSPACE_MEMBER_LIMIT} members`}
                     </p>
@@ -262,6 +324,7 @@ export function WorkspacePage() {
                     Open board view
                 </Link>
             </div>
+            {notice && <p role="status">{notice}</p>}
 
             <BoardsSection key={`boards-${workspace.id}`} workspace={workspace} onChanged={refresh} onGone={gone} />
             <MembersSection
@@ -280,16 +343,6 @@ export function WorkspacePage() {
                         onGone={gone}
                     />
                     <div className="settings-zone">
-                        <RenameForm
-                            key={workspace.id}
-                            workspace={workspace}
-                            etag={etag}
-                            onStale={refresh}
-                            onGone={gone}
-                            onRenamed={(updated) =>
-                                setView({ kind: 'ready', workspace: updated.workspace, etag: updated.etag })
-                            }
-                        />
                         <DeletePanel
                             key={`delete-${workspace.id}`}
                             workspace={workspace}

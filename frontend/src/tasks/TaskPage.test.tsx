@@ -78,6 +78,7 @@ describe('TaskPage view', () => {
     it('has only the fixed fields: no priority, status or custom fields', async () => {
         open();
         await screen.findByRole('heading', { name: '#1 Build task service' });
+        await userEvent.click(screen.getByRole('button', { name: 'Edit task' }));
         const labels = within(editForm())
             .getAllByRole('textbox')
             .concat(within(editForm()).getAllByRole('combobox'))
@@ -128,6 +129,7 @@ describe('TaskPage view', () => {
         server.use(taskHandler({ assignee: { id: 'ghost', display_name: 'Ghost' } }));
         open();
         await screen.findByRole('heading', { name: '#1 Build task service' });
+        await userEvent.click(screen.getByRole('button', { name: 'Edit task' }));
         const select = within(editForm()).getByLabelText('Assignee');
         await waitFor(() => expect(select).toHaveValue('ghost'));
         expect(within(select).getByRole('option', { name: 'Ghost (no longer a member)' })).toBeInTheDocument();
@@ -146,6 +148,7 @@ describe('TaskPage edit', () => {
         const user = userEvent.setup();
         open();
         await screen.findByRole('heading', { name: '#1 Build task service' });
+        await userEvent.click(screen.getByRole('button', { name: 'Edit task' }));
         const title = within(editForm()).getByLabelText('Title');
         await user.clear(title);
         await user.type(title, '  New title  ');
@@ -167,6 +170,7 @@ describe('TaskPage edit', () => {
         const user = userEvent.setup();
         open();
         await screen.findByRole('heading', { name: '#1 Build task service' });
+        await userEvent.click(screen.getByRole('button', { name: 'Edit task' }));
         await user.click(within(editForm()).getByRole('button', { name: 'Save task' }));
         expect(screen.getByRole('alert')).toHaveTextContent('There are no changes to save.');
         expect(patches).toBe(0);
@@ -184,6 +188,7 @@ describe('TaskPage edit', () => {
         const user = userEvent.setup();
         open();
         await screen.findByRole('heading', { name: '#1 Build task service' });
+        await userEvent.click(screen.getByRole('button', { name: 'Edit task' }));
         const select = within(editForm()).getByLabelText('Assignee');
         await waitFor(() => expect(within(select).getAllByRole('option')).toHaveLength(3));
         await user.selectOptions(select, 'Dara');
@@ -205,6 +210,7 @@ describe('TaskPage edit', () => {
         const user = userEvent.setup();
         open();
         await screen.findByRole('heading', { name: '#1 Build task service' });
+        await userEvent.click(screen.getByRole('button', { name: 'Edit task' }));
         const select = within(editForm()).getByLabelText('Assignee');
         await waitFor(() => expect(select).toHaveValue(MEMBER_ID));
         await user.selectOptions(select, 'Unassigned');
@@ -226,6 +232,7 @@ describe('TaskPage edit', () => {
         const user = userEvent.setup();
         open();
         await screen.findByRole('heading', { name: '#1 Build task service' });
+        await userEvent.click(screen.getByRole('button', { name: 'Edit task' }));
         fireEvent.change(within(editForm()).getByLabelText('Due date'), { target: { value: '2026-11-01' } });
         await user.click(within(editForm()).getByRole('button', { name: 'Save task' }));
         expect(screen.getByText(/on or after the start date/)).toBeInTheDocument();
@@ -245,6 +252,7 @@ describe('TaskPage edit', () => {
         const user = userEvent.setup();
         open();
         await screen.findByRole('heading', { name: '#1 Build task service' });
+        await userEvent.click(screen.getByRole('button', { name: 'Edit task' }));
         const select = within(editForm()).getByLabelText('Assignee');
         await waitFor(() => expect(within(select).getAllByRole('option')).toHaveLength(3));
         await user.selectOptions(select, 'Dara');
@@ -274,6 +282,7 @@ describe('TaskPage edit', () => {
         const user = userEvent.setup();
         open();
         await screen.findByRole('heading', { name: '#1 Build task service' });
+        await userEvent.click(screen.getByRole('button', { name: 'Edit task' }));
         const title = within(editForm()).getByLabelText('Title');
         await user.clear(title);
         await user.type(title, 'Mine');
@@ -304,6 +313,7 @@ describe('TaskPage edit', () => {
         const user = userEvent.setup();
         open();
         await screen.findByRole('heading', { name: '#1 Build task service' });
+        await userEvent.click(screen.getByRole('button', { name: 'Edit task' }));
         const title = within(editForm()).getByLabelText('Title');
         await user.clear(title);
         await user.type(title, 'Other');

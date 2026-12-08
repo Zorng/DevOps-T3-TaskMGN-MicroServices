@@ -91,7 +91,8 @@ function EditTaskForm({
     members,
     onStale,
     onSaved,
-}: ControlProps & { members: Member[]; onSaved: (updated: VersionedTask) => void }) {
+    onCancel,
+}: ControlProps & { members: Member[]; onSaved: (updated: VersionedTask) => void; onCancel: () => void }) {
     const { client } = useAuth();
     const [busy, setBusy] = useState(false);
     const [serverErrors, setServerErrors] = useState<TaskFieldErrors>({});
@@ -110,7 +111,6 @@ function EditTaskForm({
         setMessage(null);
         try {
             const updated = await updateTask(client, workspaceId, task.id, patch, etag);
-            setMessage({ kind: 'ok', text: 'Task saved.' });
             onSaved(updated);
         } catch (caught) {
             const fields = serverFieldErrors(caught);
@@ -134,6 +134,8 @@ function EditTaskForm({
             members={members}
             currentAssignee={task.assignee}
             submitLabel="Save task"
+            primary
+            onCancel={onCancel}
             busy={busy}
             serverErrors={serverErrors}
             onSubmit={(input) => void handleSubmit(input)}
@@ -285,6 +287,17 @@ export function TaskPage() {
     const navigate = useNavigate();
     const [view, setView] = useState<View>({ kind: 'loading' });
     const [reloads, setReloads] = useState(0);
+    const [editing, setEditing] = useState(false);
+    const [notice, setNotice] = useState<string | null>(null);
+    const editButton = useRef<HTMLButtonElement>(null);
+    const wasEditing = useRef(false);
+
+    // Move focus into the form when editing opens, and back to the pencil when it closes.
+    useEffect(() => {
+        if (editing) document.getElementById('edit-task-title')?.focus();
+        else if (wasEditing.current) editButton.current?.focus();
+        wasEditing.current = editing;
+    }, [editing]);
 
     useEffect(() => {
         if (!workspaceId || !taskId) {
@@ -352,11 +365,40 @@ export function TaskPage() {
             <p className="back-link">
                 <Link to={boardRoute(workspace.id, task.board_id)}>{`Back to ${boardName}`}</Link>
             </p>
-            <h1>{`#${task.number} ${task.title}`}</h1>
+            <div className="title-row">
+                <h1>{`#${task.number} ${task.title}`}</h1>
+                {!editing && (
+                    <button
+                        type="button"
+                        className="icon-button icon-pencil"
+                        ref={editButton}
+                        aria-label="Edit task"
+                        title="Edit task"
+                        onClick={() => {
+                            setNotice(null);
+                            setEditing(true);
+                        }}
+                    />
+                )}
+            </div>
             <p className="task-subtitle">{`In ${boardName} · created by ${task.creator.display_name}`}</p>
+            {notice && <p role="status">{notice}</p>}
             <div className="task-layout">
                 <div className="task-main">
-                    {task.description !== '' ? (
+                    {editing && (
+                        <EditTaskForm
+                            key={task.id}
+                            {...shared}
+                            members={members}
+                            onCancel={() => setEditing(false)}
+                            onSaved={(updated) => {
+                                accept(updated);
+                                setNotice('Task saved.');
+                                setEditing(false);
+                            }}
+                        />
+                    )}
+                    {editing ? null : task.description !== '' ? (
                         <p className="task-description">{task.description}</p>
                     ) : (
                         <p className="task-description muted">This task has no description.</p>
@@ -387,7 +429,6 @@ export function TaskPage() {
                         <dd>{task.updated_at}</dd>
                     </dl>
                     <MoveTaskPanel key={`move-${task.id}`} {...shared} onMoved={accept} />
-                    <EditTaskForm key={task.id} {...shared} members={members} onSaved={accept} />
                     <DeleteTaskPanel
                         key={`delete-${task.id}`}
                         {...shared}
