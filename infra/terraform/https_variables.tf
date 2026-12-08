@@ -14,7 +14,7 @@ variable "domain_name" {
 variable "frontend_origin" {
   description = "Exact origin of the Netlify frontend, e.g. https://taskmgn.netlify.app (no trailing slash). Empty keeps the local dev origins."
   type        = string
-  default     = ""
+  default     = "https://taskmgn.netlify.app"
 
   validation {
     condition     = var.frontend_origin == "" || can(regex("^https://[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:[0-9]+)?$", var.frontend_origin))
