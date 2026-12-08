@@ -31,7 +31,7 @@ variable "region" {
 variable "compartment_name" {
   description = "Terraform creates this compartment under the tenancy and keeps every resource in it."
   type        = string
-  default     = "taskmgn"
+  default     = "taskmgn_prod"
 }
 
 variable "shape" {
@@ -48,7 +48,7 @@ variable "shape" {
 variable "ocpus" {
   description = "CPUs. Oracle's free Arm allowance is 4 (reported to drop to 2); the default is the smaller one."
   type        = number
-  default     = 2
+  default     = 1
 
   validation {
     condition     = var.ocpus >= 1 && var.ocpus <= 4
