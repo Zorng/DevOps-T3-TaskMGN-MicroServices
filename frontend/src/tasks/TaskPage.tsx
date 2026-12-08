@@ -128,6 +128,7 @@ function EditTaskForm({
         <TaskForm
             idPrefix="edit-task"
             label="Edit task"
+            heading="Edit this task"
             initial={valuesFromTask(task)}
             boards={null}
             members={members}
@@ -246,7 +247,7 @@ function DeleteTaskPanel({
 
     if (!confirming) {
         return (
-            <button type="button" ref={openButton} onClick={() => setConfirming(true)}>
+            <button type="button" className="danger-quiet" ref={openButton} onClick={() => setConfirming(true)}>
                 Delete task
             </button>
         );
@@ -271,7 +272,7 @@ function DeleteTaskPanel({
             >
                 Cancel
             </button>
-            <button type="button" disabled={busy} onClick={() => void confirmDelete()}>
+            <button type="button" className="danger" disabled={busy} onClick={() => void confirmDelete()}>
                 Yes, delete task
             </button>
         </section>
@@ -348,46 +349,56 @@ export function TaskPage() {
 
     return (
         <>
-            <p>
+            <p className="back-link">
                 <Link to={boardRoute(workspace.id, task.board_id)}>{`Back to ${boardName}`}</Link>
             </p>
             <h1>{`#${task.number} ${task.title}`}</h1>
-            <dl aria-label="Task details">
-                <dt>Board</dt>
-                <dd>{boardName}</dd>
-                <dt>Assignee</dt>
-                <dd>{task.assignee ? task.assignee.display_name : 'Unassigned'}</dd>
-                <dt>Start date</dt>
-                <dd>{task.start_date ?? 'Not set'}</dd>
-                <dt>Due date</dt>
-                <dd>{task.due_date ?? 'Not set'}</dd>
-                <dt>Created by</dt>
-                <dd>{task.creator.display_name}</dd>
-                <dt>Created</dt>
-                <dd>{task.created_at}</dd>
-                <dt>Updated</dt>
-                <dd>{task.updated_at}</dd>
-            </dl>
-            {task.description !== '' && <p>{task.description}</p>}
-
-            <CommentsSection
-                key={`comments-${task.id}`}
-                workspaceId={workspace.id}
-                taskId={task.id}
-                members={members}
-                onStale={refresh}
-            />
-            <EditTaskForm key={task.id} {...shared} members={members} onSaved={accept} />
-            <MoveTaskPanel key={`move-${task.id}`} {...shared} onMoved={accept} />
-            <DeleteTaskPanel
-                key={`delete-${task.id}`}
-                {...shared}
-                onDeleted={() =>
-                    navigate(boardRoute(workspace.id, task.board_id), {
-                        state: { notice: `Task #${task.number} deleted.` },
-                    })
-                }
-            />
+            <p className="task-subtitle">{`In ${boardName} · created by ${task.creator.display_name}`}</p>
+            <div className="task-layout">
+                <div className="task-main">
+                    {task.description !== '' ? (
+                        <p className="task-description">{task.description}</p>
+                    ) : (
+                        <p className="task-description muted">This task has no description.</p>
+                    )}
+                    <CommentsSection
+                        key={`comments-${task.id}`}
+                        workspaceId={workspace.id}
+                        taskId={task.id}
+                        members={members}
+                        onStale={refresh}
+                    />
+                </div>
+                <div className="task-side">
+                    <dl aria-label="Task details">
+                        <dt>Board</dt>
+                        <dd>{boardName}</dd>
+                        <dt>Assignee</dt>
+                        <dd>{task.assignee ? task.assignee.display_name : 'Unassigned'}</dd>
+                        <dt>Start date</dt>
+                        <dd>{task.start_date ?? 'Not set'}</dd>
+                        <dt>Due date</dt>
+                        <dd>{task.due_date ?? 'Not set'}</dd>
+                        <dt>Created by</dt>
+                        <dd>{task.creator.display_name}</dd>
+                        <dt>Created</dt>
+                        <dd>{task.created_at}</dd>
+                        <dt>Updated</dt>
+                        <dd>{task.updated_at}</dd>
+                    </dl>
+                    <MoveTaskPanel key={`move-${task.id}`} {...shared} onMoved={accept} />
+                    <EditTaskForm key={task.id} {...shared} members={members} onSaved={accept} />
+                    <DeleteTaskPanel
+                        key={`delete-${task.id}`}
+                        {...shared}
+                        onDeleted={() =>
+                            navigate(boardRoute(workspace.id, task.board_id), {
+                                state: { notice: `Task #${task.number} deleted.` },
+                            })
+                        }
+                    />
+                </div>
+            </div>
         </>
     );
 }

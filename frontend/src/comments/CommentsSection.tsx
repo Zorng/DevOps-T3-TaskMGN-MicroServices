@@ -3,6 +3,7 @@ import { ApiError, isForbidden, isNotFound } from '../api/errors';
 import { describeError, fieldReason } from '../api/messages';
 import { usePageLoader } from '../api/usePageLoader';
 import { useAuth } from '../auth/AuthProvider';
+import { Avatar } from '../components/Avatar';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
@@ -44,6 +45,7 @@ function CommentItem({ comment }: { comment: Comment }) {
     return (
         <li>
             <p>
+                <Avatar name={comment.author.display_name} />
                 <strong>{comment.author.display_name}</strong>
                 {' · '}
                 <time dateTime={comment.created_at}>{comment.created_at}</time>
@@ -170,7 +172,7 @@ export function CommentsSection({ workspaceId, taskId, members, onStale }: Comme
                 <EmptyState title="No comments yet" message="Be the first to comment on this task." />
             )}
             {items.length > 0 && (
-                <ul aria-label="Comments">
+                <ul aria-label="Comments" className="comment-list">
                     {items.map((comment) => (
                         <CommentItem key={comment.id} comment={comment} />
                     ))}
@@ -214,7 +216,7 @@ export function CommentsSection({ workspaceId, taskId, members, onStale }: Comme
                 <p>Typing @ and a name does not mention anyone. Pick a member from the list to mention them.</p>
 
                 {mentions.length > 0 && (
-                    <ul aria-label="Mentions in this comment">
+                    <ul aria-label="Mentions in this comment" className="mention-list">
                         {mentions.map((mention, index) => (
                             <li key={`${mention.userId}-${mention.start}`}>
                                 <span>{mention.name}</span>
@@ -230,7 +232,7 @@ export function CommentsSection({ workspaceId, taskId, members, onStale }: Comme
                     </ul>
                 )}
 
-                <button type="submit" disabled={sending}>
+                <button type="submit" className="primary" disabled={sending} aria-busy={sending}>
                     Add comment
                 </button>
                 {formError && (

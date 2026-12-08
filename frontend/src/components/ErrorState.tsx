@@ -12,7 +12,7 @@ export function ErrorState({
     retryLabel = 'Try again'
 }: ErrorStateProps) {
     return (
-        <div role="alert">
+        <div role="alert" className="state state-error">
             <h2>{title}</h2>
             <p>{message}</p>
             {onRetry && (

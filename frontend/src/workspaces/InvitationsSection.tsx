@@ -4,6 +4,7 @@ import { describeError, fieldReason } from '../api/messages';
 import { isAmbiguousOutcome } from '../api/mutations';
 import { usePageLoader } from '../api/usePageLoader';
 import { useAuth } from '../auth/AuthProvider';
+import { Avatar } from '../components/Avatar';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
@@ -178,7 +179,7 @@ export function InvitationsSection({ workspace, onChanged, onGone }: Invitations
                     aria-invalid={formError !== null}
                     aria-describedby={formError ? 'invite-error' : undefined}
                 />
-                <button type="submit" disabled={sending}>
+                <button type="submit" className="primary" disabled={sending} aria-busy={sending}>
                     Send invitation
                 </button>
                 {formError && (
@@ -216,12 +217,15 @@ export function InvitationsSection({ workspace, onChanged, onGone }: Invitations
                         const name = invitation.recipient.display_name;
                         return (
                             <li key={invitation.id}>
-                                <span>{name}</span>
-                                {' · '}
-                                <span>{STATUS_LABEL[invitation.status] ?? invitation.status}</span>
+                                <Avatar name={name} />
+                                <span className="person">{name}</span>
+                                <span className={invitation.status === 'pending' ? 'badge badge-accent' : 'badge'}>
+                                    {STATUS_LABEL[invitation.status] ?? invitation.status}
+                                </span>
                                 {invitation.status === 'pending' && confirming !== invitation.id && (
                                     <button
                                         type="button"
+                                        className="danger-quiet"
                                         data-cancel-for={invitation.id}
                                         aria-label={`Cancel invitation for ${name}`}
                                         disabled={cancellingId !== null}
@@ -236,7 +240,7 @@ export function InvitationsSection({ workspace, onChanged, onGone }: Invitations
                                         <button type="button" autoFocus disabled={cancellingId !== null} onClick={() => setConfirming(null)}>
                                             Keep invitation
                                         </button>
-                                        <button type="button" disabled={cancellingId !== null} onClick={() => void cancel(invitation)}>
+                                        <button type="button" className="danger" disabled={cancellingId !== null} onClick={() => void cancel(invitation)}>
                                             Yes, cancel invitation
                                         </button>
                                     </div>

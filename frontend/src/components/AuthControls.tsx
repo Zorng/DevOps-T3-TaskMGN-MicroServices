@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
+import { Avatar } from './Avatar';
 
 const NOT_CONFIRMED_NOTICE =
     'You were signed out on this device, but the server could not confirm it. Your session ends automatically within 8 hours.';
@@ -23,11 +24,12 @@ export function AuthControls() {
     }
 
     return (
-        <div>
+        <div className="account">
             {snapshot.status === 'signed_in' ? (
                 <>
-                    <span>{snapshot.user?.display_name}</span>
-                    <button type="button" onClick={() => void handleSignOut()} disabled={busy}>
+                    <Avatar name={snapshot.user?.display_name ?? ''} />
+                    <span className="account-name">{snapshot.user?.display_name}</span>
+                    <button type="button" onClick={() => void handleSignOut()} disabled={busy} aria-busy={busy}>
                         Sign out
                     </button>
                 </>

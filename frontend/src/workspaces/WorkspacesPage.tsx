@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router';
+import { Avatar } from '../components/Avatar';
 import { ApiError } from '../api/errors';
 import { describeError } from '../api/messages';
 import { usePageLoader } from '../api/usePageLoader';
@@ -121,7 +122,7 @@ export function WorkspacesPage() {
                     aria-invalid={formError !== null}
                     aria-describedby={formError ? 'workspace-form-error' : undefined}
                 />
-                <button type="submit" disabled={atLimit || submitting}>
+                <button type="submit" className="primary" disabled={atLimit || submitting} aria-busy={submitting}>
                     Create workspace
                 </button>
                 {formError && (
@@ -141,13 +142,17 @@ export function WorkspacesPage() {
             )}
 
             {items.length > 0 && (
-                <ul>
+                <ul className="card-grid">
                     {items.map((workspace) => (
                         <li key={workspace.id}>
-                            <Link to={`/workspaces/${workspace.id}`}>{workspace.name}</Link>{' '}
-                            <span>{workspace.my_role === 'owner' ? 'Owner' : 'Member'}</span>
-                            {' · '}
-                            <span>{`${workspace.member_count} of ${WORKSPACE_MEMBER_LIMIT} members`}</span>
+                            <Avatar name={workspace.name} variant="square" />
+                            <Link to={`/workspaces/${workspace.id}`}>{workspace.name}</Link>
+                            <span className="meta">
+                                <span className={workspace.my_role === 'owner' ? 'badge badge-owner' : 'badge'}>
+                                    {workspace.my_role === 'owner' ? 'Owner' : 'Member'}
+                                </span>
+                                <span>{`${workspace.member_count} of ${WORKSPACE_MEMBER_LIMIT} members`}</span>
+                            </span>
                         </li>
                     ))}
                 </ul>

@@ -5,6 +5,7 @@ import { describeError } from '../api/messages';
 import { isAmbiguousOutcome } from '../api/mutations';
 import { usePageLoader } from '../api/usePageLoader';
 import { useAuth } from '../auth/AuthProvider';
+import { Avatar } from '../components/Avatar';
 import { EmptyState } from '../components/EmptyState';
 import { ErrorState } from '../components/ErrorState';
 import { LoadingState } from '../components/LoadingState';
@@ -159,16 +160,18 @@ export function MyInvitationsPage() {
                         const name = invitation.workspace_name;
                         return (
                             <li key={invitation.id}>
-                                <strong>{name}</strong>
-                                {' · '}
+                                <Avatar name={name} variant="square" />
+                                <strong className="person">{name}</strong>
                                 <span>{`Invited by ${invitation.inviter.display_name}`}</span>
-                                {' · '}
-                                <span>{STATUS_LABEL[invitation.status] ?? invitation.status}</span>
+                                <span className={invitation.status === 'pending' ? 'badge badge-accent' : 'badge'}>
+                                    {STATUS_LABEL[invitation.status] ?? invitation.status}
+                                </span>
                                 {invitation.status === 'pending' && confirmingDecline !== invitation.id && (
                                     <>
                                         {' '}
                                         <button
                                             type="button"
+                                            className="primary"
                                             aria-label={`Accept invitation to ${name}`}
                                             disabled={busy}
                                             onClick={() => void respond(invitation, 'accept')}
@@ -177,6 +180,7 @@ export function MyInvitationsPage() {
                                         </button>
                                         <button
                                             type="button"
+                                            className="danger-quiet"
                                             data-decline-for={invitation.id}
                                             aria-label={`Decline invitation to ${name}`}
                                             disabled={busy}
@@ -192,7 +196,7 @@ export function MyInvitationsPage() {
                                         <button type="button" autoFocus disabled={busy} onClick={() => setConfirmingDecline(null)}>
                                             Keep invitation
                                         </button>
-                                        <button type="button" disabled={busy} onClick={() => void respond(invitation, 'decline')}>
+                                        <button type="button" className="danger" disabled={busy} onClick={() => void respond(invitation, 'decline')}>
                                             Yes, decline invitation
                                         </button>
                                     </div>

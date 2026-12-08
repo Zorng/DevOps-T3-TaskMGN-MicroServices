@@ -121,6 +121,7 @@ function RenameBoardForm({
 
     return (
         <form onSubmit={handleSubmit} noValidate aria-label="Rename board">
+            <h2>Rename this board</h2>
             <label htmlFor="rename-board">Board name</label>
             <input
                 id="rename-board"
@@ -130,7 +131,7 @@ function RenameBoardForm({
                 aria-invalid={message?.kind === 'error'}
                 aria-describedby={message ? 'rename-board-message' : undefined}
             />
-            <button type="submit" disabled={busy}>
+            <button type="submit" disabled={busy} aria-busy={busy}>
                 Rename board
             </button>
             {message && (
@@ -187,7 +188,7 @@ function DeleteBoardPanel({
 
     if (!confirming) {
         return (
-            <button type="button" ref={openButton} onClick={() => setConfirming(true)}>
+            <button type="button" className="danger-quiet" ref={openButton} onClick={() => setConfirming(true)}>
                 Delete board
             </button>
         );
@@ -213,7 +214,7 @@ function DeleteBoardPanel({
             >
                 Cancel
             </button>
-            <button type="button" disabled={busy} onClick={() => void confirmDelete()}>
+            <button type="button" className="danger" disabled={busy} onClick={() => void confirmDelete()}>
                 Yes, delete board
             </button>
         </section>
@@ -287,7 +288,7 @@ export function BoardPage() {
 
     return (
         <>
-            <p>
+            <p className="back-link">
                 <Link to={`/workspaces/${encodeURIComponent(workspace.id)}`}>{`Back to ${workspace.name}`}</Link>
             </p>
             <nav aria-label="Boards in this workspace">
@@ -299,9 +300,15 @@ export function BoardPage() {
                     ))}
                 </ul>
             </nav>
-            <h1>{board.name}</h1>
+            <div className="page-head">
+                <h1>{board.name}</h1>
+                <Link className="button" to={`/workspaces/${encodeURIComponent(workspace.id)}/board`}>
+                    Open board view
+                </Link>
+            </div>
             <TasksSection key={`tasks-${board.id}`} workspace={workspace} board={board} boards={boards} onStale={refresh} />
 
+            <div className="settings-zone">
             <RenameBoardForm
                 key={board.id}
                 workspaceId={workspace.id}
@@ -332,8 +339,9 @@ export function BoardPage() {
                     }
                 />
             ) : (
-                <p>Only the workspace owner can delete a board.</p>
+                <p className="muted">Only the workspace owner can delete a board.</p>
             )}
+            </div>
         </>
     );
 }
