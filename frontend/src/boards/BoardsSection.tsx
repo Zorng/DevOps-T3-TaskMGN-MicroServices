@@ -154,6 +154,7 @@ export function BoardsSection({ workspace, onChanged, onGone }: BoardsSectionPro
                         <label htmlFor="new-board-name">Board name</label>
                         <input
                             id="new-board-name"
+                            placeholder="Enter board name..."
                             value={name}
                             autoComplete="off"
                             disabled={full}

@@ -16,7 +16,7 @@ a[href='#main-content'] {
     border-radius: var(--radius-sm);
     background: var(--color-surface);
     color: var(--color-text);
-    font-weight: 600;
+    font-weight: var(--weight-medium);
     box-shadow: var(--shadow-lift);
 }
 
@@ -43,8 +43,8 @@ a[href='#main-content']:focus {
     align-items: center;
     gap: var(--space-3);
     padding: var(--space-1) var(--space-2);
-    font-size: var(--text-lg);
-    font-weight: 700;
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
     letter-spacing: -0.015em;
 }
 
@@ -70,7 +70,7 @@ a[href='#main-content']:focus {
     padding: var(--space-1) var(--space-3);
     border-radius: var(--radius-sm);
     color: var(--color-text);
-    font-weight: 550;
+    font-weight: var(--weight-medium);
     text-decoration: none;
 }
 
@@ -109,7 +109,7 @@ a[href='#main-content']:focus {
 .app>header>nav a[aria-current='page'] {
     background: var(--color-nav-active-bg);
     color: var(--color-nav-active-text);
-    font-weight: 650;
+    font-weight: var(--weight-medium);
 }
 
 .app>header>nav a[aria-current='page']::before {
@@ -133,7 +133,7 @@ a[href='#main-content']:focus {
 .account-name {
     flex: 1 1 0;
     min-width: 0;
-    font-weight: 600;
+    font-weight: var(--weight-medium);
     font-size: var(--text-sm);
 }
 
@@ -216,7 +216,7 @@ main>h1+p {
     align-items: center;
     gap: var(--space-1);
     color: var(--color-text-muted);
-    font-weight: 550;
+    font-weight: var(--weight-medium);
     text-decoration: none;
 }
 
@@ -249,7 +249,7 @@ a.button {
     border-radius: var(--radius-sm);
     background: var(--color-surface);
     color: var(--color-text);
-    font-weight: 600;
+    font-weight: var(--weight-medium);
     text-decoration: none;
     white-space: nowrap;
 }
@@ -275,6 +275,7 @@ a.button.primary:hover {
 main>section,
 main>form,
 .task-main>section,
+.task-main>form,
 .task-side>form,
 .task-side>section {
     margin: 0 0 var(--space-5);
@@ -429,7 +430,7 @@ form>p[role] {
 
 .stat {
     margin: 0;
-    font-weight: 600;
+    font-weight: var(--weight-medium);
 }
 
 .meter {
@@ -450,9 +451,7 @@ form>p[role] {
     margin: var(--space-5) 0 var(--space-3);
     color: var(--color-text-muted);
     font-size: var(--text-sm);
-    font-weight: 650;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-weight: var(--weight-medium);
 }
 
 .tiles {
@@ -560,7 +559,7 @@ main>section.guide li::before {
     background: var(--color-primary-soft);
     color: var(--color-on-primary-soft);
     font-size: var(--text-sm);
-    font-weight: 700;
+    font-weight: var(--weight-semibold);
 }
 
 /* ---- Sign-in ---- */
@@ -648,10 +647,8 @@ dl {
 dt {
     margin-top: var(--space-3);
     color: var(--color-text-muted);
-    font-size: var(--text-xs);
-    font-weight: 650;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-regular);
 }
 
 dt:first-child {
@@ -660,7 +657,7 @@ dt:first-child {
 
 dd {
     margin: 0;
-    font-weight: 550;
+    font-weight: var(--weight-regular);
 }
 
 /* ---- Settings and danger zone at the bottom of a page ---- */
@@ -676,9 +673,7 @@ dd {
     margin-bottom: var(--space-3);
     color: var(--color-text-muted);
     font-size: var(--text-sm);
-    font-weight: 650;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-weight: var(--weight-medium);
 }
 
 .settings-zone>form {
@@ -723,7 +718,7 @@ dd {
 .column-link {
     margin-left: auto;
     font-size: var(--text-sm);
-    font-weight: 550;
+    font-weight: var(--weight-medium);
 }
 
 .column-empty {
@@ -826,6 +821,7 @@ dd {
     main>section,
     main>form,
     .task-main>section,
+    .task-main>form,
     .task-side>form,
     .task-side>section {
         padding: var(--space-4);
@@ -852,4 +848,66 @@ dd {
     .settings-zone button {
         width: 100%;
     }
+}
+
+/* ---- Titles with a rename pencil, and the inline editor that replaces them ---- */
+.title-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-1);
+}
+
+.title-row h1 {
+    margin: 0;
+}
+
+.title-row+p {
+    margin-bottom: var(--space-4);
+}
+
+.inline-edit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    max-width: 36rem;
+    margin-bottom: var(--space-1);
+}
+
+.inline-edit>input {
+    flex: 1 1 14rem;
+    width: auto;
+    min-height: 2.5rem;
+    font-size: var(--text-md);
+}
+
+.inline-edit>p {
+    flex-basis: 100%;
+    margin: 0;
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+}
+
+.inline-edit>button {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 0;
+}
+
+/* A form that follows a list inside a section (New task) is separated by a rule */
+main section>h3 {
+    margin: var(--space-5) 0 var(--space-3);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-border);
+}
+
+main section>h2+p {
+    color: var(--color-text-muted);
 }

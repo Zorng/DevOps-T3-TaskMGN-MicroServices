@@ -117,10 +117,11 @@ describe('BoardPage rename', () => {
         open();
         await screen.findByRole('heading', { name: 'Todo' });
 
+        await user.click(screen.getByRole('button', { name: 'Rename board' }));
         const input = screen.getByLabelText('Board name');
         await user.clear(input);
         await user.type(input, '  Backlog  ');
-        await user.click(screen.getByRole('button', { name: 'Rename board' }));
+        await user.click(screen.getByRole('button', { name: 'Save' }));
 
         expect(await screen.findByRole('heading', { name: 'Backlog' })).toBeInTheDocument();
         expect(screen.getByText('Board renamed.')).toBeInTheDocument();
@@ -140,13 +141,14 @@ describe('BoardPage rename', () => {
         open();
         await screen.findByRole('heading', { name: 'Todo' });
 
+        await user.click(screen.getByRole('button', { name: 'Rename board' }));
         const input = screen.getByLabelText('Board name');
         await user.clear(input);
-        await user.click(screen.getByRole('button', { name: 'Rename board' }));
+        await user.click(screen.getByRole('button', { name: 'Save' }));
         expect(screen.getByRole('alert')).toHaveTextContent('Enter a board name.');
 
         await user.type(input, 'Todo');
-        await user.click(screen.getByRole('button', { name: 'Rename board' }));
+        await user.click(screen.getByRole('button', { name: 'Save' }));
         expect(screen.getByRole('alert')).toHaveTextContent('Enter a different name');
         expect(patches).toBe(0);
     });
@@ -174,17 +176,17 @@ describe('BoardPage rename', () => {
         open();
         await screen.findByRole('heading', { name: 'Todo' });
 
+        await user.click(screen.getByRole('button', { name: 'Rename board' }));
         const input = screen.getByLabelText('Board name');
         await user.clear(input);
         await user.type(input, 'Mine');
-        await user.click(screen.getByRole('button', { name: 'Rename board' }));
+        await user.click(screen.getByRole('button', { name: 'Save' }));
 
         expect(await screen.findByRole('alert')).toHaveTextContent('changed by someone else');
         expect(screen.getByRole('alert')).toHaveTextContent('latest version of the board is shown');
-        expect(await screen.findByRole('heading', { name: 'Changed elsewhere' })).toBeInTheDocument();
         expect(screen.getByLabelText('Board name')).toHaveValue('Mine');
 
-        await user.click(screen.getByRole('button', { name: 'Rename board' }));
+        await user.click(screen.getByRole('button', { name: 'Save' }));
         expect(await screen.findByRole('heading', { name: 'Mine' })).toBeInTheDocument();
         expect(ifMatches).toEqual(['"1"', '"2"']);
     });
@@ -197,10 +199,11 @@ describe('BoardPage rename', () => {
         const user = userEvent.setup();
         open();
         await screen.findByRole('heading', { name: 'Todo' });
+        await user.click(screen.getByRole('button', { name: 'Rename board' }));
         const input = screen.getByLabelText('Board name');
         await user.clear(input);
         await user.type(input, 'Nope');
-        await user.click(screen.getByRole('button', { name: 'Rename board' }));
+        await user.click(screen.getByRole('button', { name: 'Save' }));
         expect(await screen.findByRole('alert')).toHaveTextContent('permission');
     });
 
@@ -220,10 +223,11 @@ describe('BoardPage rename', () => {
         const user = userEvent.setup();
         open();
         await screen.findByRole('heading', { name: 'Todo' });
+        await user.click(screen.getByRole('button', { name: 'Rename board' }));
         const input = screen.getByLabelText('Board name');
         await user.clear(input);
         await user.type(input, 'Other');
-        await user.click(screen.getByRole('button', { name: 'Rename board' }));
+        await user.click(screen.getByRole('button', { name: 'Save' }));
         expect(await screen.findByRole('heading', { name: 'Board not available' })).toBeInTheDocument();
     });
 });

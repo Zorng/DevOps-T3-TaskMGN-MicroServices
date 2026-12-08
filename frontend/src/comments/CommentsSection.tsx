@@ -193,6 +193,7 @@ export function CommentsSection({ workspaceId, taskId, members, onStale }: Comme
                 <label htmlFor="comment-body">Comment</label>
                 <textarea
                     id="comment-body"
+                    placeholder="Write a comment..."
                     ref={textarea}
                     value={body}
                     onChange={handleChange}
