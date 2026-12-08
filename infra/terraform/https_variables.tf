@@ -3,7 +3,7 @@
 variable "domain_name" {
   description = "Public hostname of the API, e.g. api.example.com. Empty skips HTTPS."
   type        = string
-  default     = "taskmgn.api.com"
+  default     = "tskmgn.modulapos.com"
 
   validation {
     condition     = var.domain_name == "" || can(regex("^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$", var.domain_name))
