@@ -6,8 +6,8 @@
 #   docker compose -f infra/compose.yaml up -d --build --wait
 #
 # Deployments of tested images use infra/scripts/deploy.sh, which sets
-# GATEWAY_IMAGE / IDENTITY_IMAGE / TASK_IMAGE to immutable digests. NOTIFICATION_IMAGE
-# can be set the same way; unset means the local build.
+# GATEWAY_IMAGE / IDENTITY_IMAGE / TASK_IMAGE / NOTIFICATION_IMAGE to immutable
+# digests; unset means the local build.
 name: taskmgn
 
 # --- Identity & Workspace: settings shared by the app, migration job and worker ---

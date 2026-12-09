@@ -25,6 +25,7 @@ on:
           - gateway
           - identity-workspace
           - task
+          - notification
       image:
         description: Image to deploy, by digest (ghcr.io/<owner>/<repo>/<service>@sha256:...)
         required: true
@@ -93,6 +94,7 @@ jobs:
             gateway) required=$'Validate Nginx configuration\nGateway request-level tests\nBuild gateway image (amd64 and arm64)' ;;
             identity-workspace) required=$'Identity required checks' ;;
             task) required=$'Task unit, endpoint, and database tests\nBuild Task container' ;;
+            notification) required=$'Notification tests\nBuild Notification container' ;;
           esac
           runs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?per_page=100" \
             --jq '.check_runs[] | "\(.name)\t\(.conclusion)"')

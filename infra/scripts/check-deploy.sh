@@ -59,7 +59,7 @@ push_ref() { # local-image repository
 }
 
 section "Setup: throwaway registry and images built by the stack"
-for image in taskmgn/gateway:local taskmgn/identity-workspace:local taskmgn/task:local; do
+for image in taskmgn/gateway:local taskmgn/identity-workspace:local taskmgn/task:local taskmgn/notification:local; do
   if docker image inspect "$image" >/dev/null 2>&1; then pass "$image exists"; else fail "$image is missing (run: docker compose -f infra/compose.yaml up -d --build --wait)"; fi
 done
 if [ "$FAILURES" -gt 0 ]; then echo; echo "$FAILURES check(s) failed."; exit 1; fi
@@ -76,7 +76,8 @@ sleep 2
 GATEWAY_REF=$(push_ref taskmgn/gateway:local gateway)
 IDENTITY_REF=$(push_ref taskmgn/identity-workspace:local identity-workspace)
 TASK_REF=$(push_ref taskmgn/task:local task)
-for ref in "$GATEWAY_REF" "$IDENTITY_REF" "$TASK_REF"; do
+NOTIFICATION_REF=$(push_ref taskmgn/notification:local notification)
+for ref in "$GATEWAY_REF" "$IDENTITY_REF" "$TASK_REF" "$NOTIFICATION_REF"; do
   case "$ref" in *@sha256:*) pass "pushed ${ref%%@*} with a digest" ;; *) fail "could not push an image to the registry" ;; esac
 done
 
@@ -126,7 +127,7 @@ deploy rollback gateway; status=$?
 expect "rollback command succeeds (exit status)" 0 "$status"
 expect "gateway is back on the first version" "$GATEWAY_REF" "$(running_image gateway)"
 
-section "Identity (migrations first) and Task deploy independently"
+section "Identity (migrations first), Task and Notification deploy independently"
 deploy deploy identity-workspace "$IDENTITY_REF"; status=$?
 expect "Identity deployment succeeds (exit status)" 0 "$status"
 expect "Identity runs the requested digest" "$IDENTITY_REF" "$(running_image identity-workspace)"
@@ -135,13 +136,19 @@ expect "Task container was not replaced by the Identity deployment" "$TASK_BEFOR
 deploy deploy task "$TASK_REF"; status=$?
 expect "Task deployment succeeds (exit status)" 0 "$status"
 expect "Task runs the requested digest" "$TASK_REF" "$(running_image task)"
+TASK_AFTER=$(container_id task)
+deploy deploy notification "$NOTIFICATION_REF"; status=$?
+expect "Notification deployment succeeds (exit status)" 0 "$status"
+expect "Notification runs the requested digest" "$NOTIFICATION_REF" "$(running_image notification)"
+if grep -q 'notification-migrate' "$STATE_DIR/last.log"; then pass "the migration job ran before Notification was replaced"; else fail "Notification's migration job did not run"; fi
+expect "Task container was not replaced by the Notification deployment" "$TASK_AFTER" "$(container_id task)"
 expect "gateway still reaches Identity after all deployments" 401 "$(code /api/v1/me)"
 
 section "Not verified by this script"
 echo "  - Deployment to the Oracle VM: it needs the VM from issue #32. The deploy"
 echo "    workflow's SSH step is untested until then."
-echo "  - Task's own workflow does not publish its image to the registry yet (its"
-echo "    owner must add that step); Identity and Gateway publish from main."
+echo "  - Images published to GHCR from main: this script uses a local registry"
+echo "    instead, so it does not need registry credentials."
 
 echo
 if [ "$FAILURES" -eq 0 ]; then
