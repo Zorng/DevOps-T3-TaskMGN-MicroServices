@@ -7,7 +7,7 @@
 #   bash infra/scripts/deploy.sh start      # start/refresh everything from the recorded images
 #   bash infra/scripts/deploy.sh status     # show what each service is running
 #
-# Services: gateway | identity-workspace | task
+# Services: gateway | identity-workspace | task | notification
 #
 # Only images referenced by digest are accepted, so what runs is exactly what was
 # tested. Only the named service is replaced; the others, the databases and the
@@ -19,6 +19,7 @@
 # Identity is replaced, and Task migrates itself on start. A rollback only returns
 # to the previous image, so it is safe only while the old image works with the
 # migrated schema (see "Deploying a tested image" in infra/README.md).
+# Notification's migration job also runs before Notification is replaced.
 #
 # Settings (environment): DEPLOY_STATE_DIR (default infra/.deploy),
 # HEALTH_TIMEOUT seconds (default 120). Works with the macOS default bash (3.2).
@@ -80,7 +81,10 @@ service_config() {
       TARGETS="identity-workspace identity-outbox"; MIGRATE=identity-migrate ;;
     task)
       VAR=TASK_IMAGE; DEFAULT=taskmgn/task:local; TARGETS="task" ;;
-    *) die "unknown service '$1' (use gateway, identity-workspace or task)" ;;
+    notification)
+      VAR=NOTIFICATION_IMAGE; DEFAULT=taskmgn/notification:local
+      TARGETS="notification"; MIGRATE=notification-migrate ;;
+    *) die "unknown service '$1' (use gateway, identity-workspace, task or notification)" ;;
   esac
 }
 
@@ -108,6 +112,8 @@ health_ok() { # service
       [ "$(inside_code http://127.0.0.1:8000/health/ready)" = 200 ] ;;
     task)
       [ "$(inside_code http://task:8001/health/ready)" = 200 ] ;;
+    notification)
+      [ "$(inside_code http://notification:8002/health/ready)" = 200 ] ;;
   esac
 }
 
@@ -214,7 +220,7 @@ cmd_start() {
 
 cmd_status() {
   local service ref previous running
-  for service in gateway identity-workspace task; do
+  for service in gateway identity-workspace task notification; do
     service_config "$service"
     ref=$(get_pin "$VAR"); previous=$(get_pin "${VAR}_PREVIOUS")
     running=$(docker inspect --format '{{.Config.Image}}' "$(compose ps -q "${TARGETS%% *}" 2>/dev/null | head -n 1)" 2>/dev/null || true)
