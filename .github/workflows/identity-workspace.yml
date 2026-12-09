@@ -74,7 +74,9 @@ jobs:
   container:
     name: Identity container build and smoke
     needs: tests
-    runs-on: ubuntu-24.04
+    # Build and smoke-test on the same architecture as the Oracle A1 VM so the
+    # published image can run there without emulation or a platform mismatch.
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 20
     defaults:
       run:
