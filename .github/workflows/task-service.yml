@@ -11,7 +11,8 @@ permissions:
 
 concurrency:
   group: task-service-${{ github.ref }}
-  cancel-in-progress: true
+  # Cancel superseded pull request runs only, so a main run is never stopped mid-publish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   tests:
@@ -55,3 +56,47 @@ jobs:
           persist-credentials: false
       - name: Build independently from Task service context
         run: docker build --tag task-service:ci services/task
+
+  publish:
+    name: Publish Task image (amd64 and arm64)
+    # Only from main, and only after the tests and the container build above have
+    # passed. The "Deploy service" workflow deploys this image by digest; arm64 is
+    # needed because the Oracle VM is an Arm (A1) instance.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [tests, container]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Authenticate to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Work out the lowercase image name
+        # Registry names must be lowercase; the repository name is not.
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}/task" >> "$GITHUB_ENV"
+      - name: Publish commit and main tags for both architectures
+        uses: docker/build-push-action@v6
+        with:
+          context: services/task
+          platforms: linux/amd64,linux/arm64
+          push: true
+          # Reuse layers between runs; the arm64 Maven build is slow under emulation.
+          cache-from: type=gha,scope=task
+          cache-to: type=gha,scope=task,mode=max
+          tags: |
+            ${{ env.IMAGE }}:sha-${{ github.sha }}
+            ${{ env.IMAGE }}:main
+          # deploy.yml reads the revision label to check the image's source commit.
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}

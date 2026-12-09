@@ -149,7 +149,9 @@ npm run test:integration
 The integration suite starts a controlled Identity health server, verifies
 readiness and recovery, and checks recipient deduplication in PostgreSQL.
 GitHub Actions runs all three suites before building and smoke-testing the
-image.
+image. On pushes to `main` that change Notification, its contracts or the broker,
+it then publishes `ghcr.io/<owner>/<repo>/notification` for amd64 and arm64,
+tagged `sha-<commit>` and `main` and labelled with the source commit.
 
 ## Notification API
 
