@@ -44,6 +44,11 @@ jobs:
     needs: config
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    defaults:
+      run:
+        # An explicit bash runs with -o pipefail, so a check script that fails
+        # inside "script | tee log" fails the step instead of being hidden by tee.
+        shell: bash
     steps:
       - uses: actions/checkout@v4
         with:

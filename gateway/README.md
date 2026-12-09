@@ -63,8 +63,8 @@ Run from the repository root. Needs Docker with Compose, plus Python 3.13 for th
 # Build the image
 docker build --tag gateway:local gateway
 
-# Validate the rendered configuration (Nginx resolves upstream hosts when it
-# loads the config, so give it literal addresses for this standalone check)
+# Validate the rendered configuration (literal addresses keep this standalone
+# check independent of any DNS)
 docker run --rm \
   -e IDENTITY_UPSTREAM=http://127.0.0.1:8000 \
   -e TASK_UPSTREAM=http://127.0.0.1:8001 \
@@ -92,7 +92,7 @@ docker run --rm -p 8080:8080 \
   -e NOTIFICATION_UPSTREAM=http://host:8002 gateway:local
 ```
 
-Upstream hostnames are resolved when Nginx starts, so start the services first (or use `depends_on` in Compose).
+Upstream hostnames are looked up per request through Docker's embedded DNS (`127.0.0.11`, cached for 10 seconds), so a restarted service is found again at its new address. That DNS exists only on user-defined Docker networks, which Compose always creates. With a plain `docker run` on the default bridge network, use IP addresses for the upstreams or attach the container to a user-defined network (`--network <name>`).
 
 `GET /healthz` is the gateway's own liveness probe. It is not a business route, is not proxied and is not throttled; service `/health/*` paths are private and return 404 here.
 
