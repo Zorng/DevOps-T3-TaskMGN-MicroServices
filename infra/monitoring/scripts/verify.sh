@@ -43,13 +43,14 @@ echo "Starting monitoring with sample telemetry (request $TRACE_REQUEST_ID, even
 "${compose[@]}" up -d --wait --quiet-pull
 check "Loki is ready" 'wait_for "curl -sf $LOKI/ready" 120'
 
-wait_for '[[ $(curl -sf "$PROM/api/v1/targets?state=active" | json "sum(t[\"health\"] == \"up\" for t in d[\"data\"][\"activeTargets\"])") == 5 ]]' 90 || true
-check "all five scrape targets are up" \
-  '[[ $(curl -sf "$PROM/api/v1/targets?state=active" | json "sum(t[\"health\"] == \"up\" for t in d[\"data\"][\"activeTargets\"])") == 5 ]]'
+wait_for '[[ $(curl -sf "$PROM/api/v1/targets?state=active" | json "sum(t[\"health\"] == \"up\" for t in d[\"data\"][\"activeTargets\"])") == 6 ]]' 90 || true
+check "all six scrape targets are up (five services and the host)" \
+  '[[ $(curl -sf "$PROM/api/v1/targets?state=active" | json "sum(t[\"health\"] == \"up\" for t in d[\"data\"][\"activeTargets\"])") == 6 ]]'
 for query in \
   'identity_readiness_status' 'identity_outbox_oldest_pending_age_seconds' 'task_outbox_oldest_seconds' \
   'notification_consumer_events_total' 'notification_http_request_duration_seconds_bucket' \
-  'rabbitmq_queue_messages{queue="notifications.v1.dlq"}'; do
+  'rabbitmq_queue_messages{queue="notifications.v1.dlq"}' \
+  'node_cpu_seconds_total{mode="idle"}' 'node_memory_MemAvailable_bytes'; do
   check "metric present: $query" "[[ \$(promq '$query') -gt 0 ]]"
 done
 

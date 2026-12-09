@@ -89,3 +89,21 @@ groups:
         annotations:
           summary: More than 50 workspace cleanup events are waiting
           action: Check that the Task cleanup consumer is running and its database is healthy.
+
+  - name: resources
+    rules:
+      - alert: HostHighCpu
+        expr: 100 * (1 - avg by (service) (rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 90
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Host CPU has been above 90% for 10 minutes"
+          action: "Open the Service health dashboard and compare CPU with request rate to find the busy service."
+
+      - alert: HostHighMemory
+        expr: 100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 90
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "Host memory has been above 90% used for 10 minutes"
+          action: "Check docker stats for the largest container; the JVM (task) and databases are the usual candidates."

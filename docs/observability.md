@@ -72,7 +72,7 @@ Never logged anywhere: bearer tokens, Google tokens, service keys, broker or dat
 
 ## Dashboards
 
-- **Service health:** which endpoints are up, Identity readiness, request rate, 5xx rate, p95 and average latency, gateway upstream errors and the latest failing gateway requests.
+- **Service health:** which endpoints are up, Identity readiness, request rate, 5xx rate, p95 and average latency, gateway upstream errors, the latest failing gateway requests, and host CPU and memory (node-exporter).
 - **Event pipeline:** pending outbox events and their age (line at 5 minutes), publication failures, consumer outcomes, failures, retries and dead letters, dead-letter queue depth, main queue depth and cleanup lag.
 - **Trace an ID:** paste a `request_id` or `event_id` to see which components logged it and every matching line, oldest first.
 
@@ -90,6 +90,8 @@ The indicators below are proposed thresholds, to be confirmed with Gateway & Inf
 | `ServiceDown` | metrics endpoint unreachable for 2 minutes | A component is down or unreachable |
 | `IdentityNotReady` | Identity readiness reports database down for 2 minutes | Sign-in and every protected request fail |
 | `HighServerErrorRate` | more than 5% of requests return 5xx for 5 minutes | Users see failures |
+| `HostHighCpu` | host CPU above 90% for 10 minutes | Requests slow down; one service may be starving the others |
+| `HostHighMemory` | host memory above 90% used for 10 minutes | The kernel may kill a container (the JVM or a database) |
 
 ## How to investigate a failure
 

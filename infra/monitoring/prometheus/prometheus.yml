@@ -35,3 +35,10 @@ scrape_configs:
     static_configs:
       - targets: ["broker:15692"]
         labels: { service: broker }
+
+  # CPU and memory of the machine that runs the stack.
+  - job_name: host
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["node-exporter:9100"]
+        labels: { service: host }

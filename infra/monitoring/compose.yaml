@@ -50,6 +50,19 @@ services:
     restart: unless-stopped
     networks: [telemetry]
 
+  # Host CPU and memory. No mounts and no published port: inside a container
+  # /proc/stat and /proc/meminfo already describe the whole host (on Docker Desktop,
+  # its Linux VM), and Prometheus reaches it on the telemetry network.
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    command:
+      - --collector.disable-defaults
+      - --collector.cpu
+      - --collector.meminfo
+      - --collector.loadavg
+    restart: unless-stopped
+    networks: [telemetry]
+
   grafana:
     image: grafana/grafana:13.3.1
     environment:
