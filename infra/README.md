@@ -171,7 +171,7 @@ On a deployment host always use `deploy.sh`, never `docker compose up --build`: 
 
 ### Publishing and deploying through GitHub
 
-1. **Images.** On every push to `main`, after a service's own tests pass, its workflow publishes `ghcr.io/<owner>/<repo>/<service>:sha-<commit>` with the label `org.opencontainers.image.revision`. Identity, Gateway, Task and Notification do this. Gateway, Task and Notification are built for amd64 and arm64; Identity is currently built for amd64 only, so it cannot run on the Arm Oracle VM until its workflow also builds arm64. The "Deploy service" workflow does not yet offer Notification.
+1. **Images.** On every push to `main`, after a service's own tests pass, its workflow publishes `ghcr.io/<owner>/<repo>/<service>:sha-<commit>` with the label `org.opencontainers.image.revision`. Identity, Gateway, Task and Notification do this. Gateway, Task and Notification are built for amd64 and arm64. Identity is built and smoke-tested on GitHub's Arm64 runner, so its published image is compatible with the Arm Oracle VM. The "Deploy service" workflow does not yet offer Notification.
 2. **Run "Deploy service"** (Actions tab, manual). Choose the service and paste the image **digest** reference. The workflow first checks that the image belongs to this repository, that its source commit is on `main`, and that the service's required checks succeeded on that commit. If any check is missing or failed, nothing is deployed.
 3. **Then it connects to the host** over SSH and runs `deploy.sh`.
 
