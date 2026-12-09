@@ -77,7 +77,7 @@ Frontend requests go through the gateway. Backend services use REST for synchron
 
 The deployment targets are Oracle Cloud for backend infrastructure and Netlify for the frontend. The Task stack is selected; broker software, the remaining component frameworks, and VM allocation are undecided. A Task-only local Compose setup is available in `services/task/`; full-application orchestration will follow the other components. See [infrastructure scope](infra/README.md).
 
-Service-specific build/test/image workflows will accompany their implementations. They should react to their component paths and relevant shared contracts; contract changes require affected integrations to be checked as well. The contract workflow validates shared contracts; the Task workflow runs service tests and builds its container. Image publishing and deployment remain future work.
+Service-specific build/test/image workflows will accompany their implementations. They should react to their component paths and relevant shared contracts; contract changes require affected integrations to be checked as well. The contract workflow validates shared contracts; the Task workflow runs service tests and builds its container. Service workflows publish tested images to GitHub Container Registry from `main`; deployment uses the manual "Deploy service" workflow (see [infra/README.md](infra/README.md#publishing-and-deploying-through-github)).
 
 ## Testing requirements
 
