@@ -8,6 +8,7 @@ Status: collection, alert and dashboard configuration in place and verified with
 | Loki | `grafana/loki:3.7.9` | Stores container logs for 7 days |
 | Alloy | `grafana/alloy:v1.21.3` | Reads container logs from Docker, redacts secrets, adds labels, sends them to Loki |
 | Grafana | `grafana/grafana:13.3.1` | Dashboards and log search |
+| Node exporter | `prom/node-exporter:v1.9.1` | Host CPU, memory and load, with no mounts or published port |
 
 ## Access
 
@@ -57,6 +58,9 @@ The sample containers use the real service names, metric names and log formats, 
 | `task` | `task:8001/actuator/prometheus` | Task |
 | `notification` | `notification:8002/metrics` | Notification |
 | `broker` | `broker:15692/metrics` (per-queue metrics are enabled) | Infrastructure |
+| `host` | `node-exporter:9100/metrics` (CPU, memory, load of the machine running the stack) | Infrastructure |
+
+Host CPU and memory appear in the **Host resources** row of the Service health dashboard. Node exporter reads `/proc/stat` and `/proc/meminfo`, which inside a container already describe the whole host, so it needs no bind mounts. On Docker Desktop the host is Docker's Linux VM, not the Mac itself. It measures the machine, not each container: use `docker stats` to see which container uses the most.
 
 The gateway has no metrics endpoint yet, so its request rate, latency and upstream errors come from its JSON access log in Loki.
 
@@ -90,5 +94,7 @@ The line filter (`|=`) also matches Task, which writes IDs inside its message te
 | `DeadLettersWaiting` | Any `.dlq` queue holds a message for 1 minute | warning |
 | `ConsumerFailuresPersisting` | More than 5 processing failures in 10 minutes | warning |
 | `CleanupLagHigh` | More than 50 cleanup events waiting for 10 minutes | warning |
+| `HostHighCpu` | Host CPU above 90% for 10 minutes | warning |
+| `HostHighMemory` | Host memory above 90% used for 10 minutes | warning |
 
 Alerts appear in Prometheus (`/alerts`). Routing them to email or chat needs an Alertmanager and a destination, which are not chosen yet.

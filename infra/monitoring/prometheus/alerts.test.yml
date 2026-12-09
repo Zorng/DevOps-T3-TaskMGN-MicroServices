@@ -90,3 +90,40 @@ tests:
             exp_annotations:
               summary: More than 50 workspace cleanup events are waiting
               action: Check that the Task cleanup consumer is running and its database is healthy.
+
+  - interval: 1m
+    input_series:
+      # Two CPUs, each idle only 5% of the time: 95% busy.
+      - series: 'node_cpu_seconds_total{job="host",service="host",cpu="0",mode="idle"}'
+        values: '0+3x30'
+      - series: 'node_cpu_seconds_total{job="host",service="host",cpu="1",mode="idle"}'
+        values: '0+3x30'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: HostHighCpu
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: HostHighCpu
+        exp_alerts:
+          - exp_labels: { severity: warning, service: host }
+            exp_annotations:
+              summary: Host CPU has been above 90% for 10 minutes
+              action: Open the Service health dashboard and compare CPU with request rate to find the busy service.
+
+  - interval: 1m
+    input_series:
+      - series: 'node_memory_MemTotal_bytes{job="host",service="host"}'
+        values: '1000x20'
+      - series: 'node_memory_MemAvailable_bytes{job="host",service="host"}'
+        values: '500x5 50x15'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: HostHighMemory
+        exp_alerts: []
+      - eval_time: 18m
+        alertname: HostHighMemory
+        exp_alerts:
+          - exp_labels: { severity: warning, job: host, service: host }
+            exp_annotations:
+              summary: Host memory has been above 90% used for 10 minutes
+              action: Check docker stats for the largest container; the JVM (task) and databases are the usual candidates.
