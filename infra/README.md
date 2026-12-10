@@ -171,9 +171,12 @@ bash infra/scripts/deploy.sh latest all
 immutable digest through the regular pull, health-check and rollback flow. The exact
 digest remains recorded in `infra/.deploy/images.env`. GHCR authentication is still
 required for private packages. With `all`, every image digest is resolved before any
-service is changed, then services are deployed in dependency order. Since each service's
-`main` tag advances independently, those images can come from different commits; use
-matching `sha-<commit>` tags (or a release manifest) when a coordinated release is needed.
+service is changed; it then starts the databases and broker, initializes the broker
+topology, and deploys services in dependency order. The stateful containers use named
+volumes, which are preserved. A single-service `latest` deployment assumes its runtime
+dependencies are already running. Since each service's `main` tag advances independently,
+those images can come from different commits; use matching `sha-<commit>` tags (or a
+release manifest) when a coordinated release is needed.
 
 Services: `gateway`, `identity-workspace`, `task`, `notification`.
 

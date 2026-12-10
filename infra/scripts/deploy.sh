@@ -312,6 +312,18 @@ cmd_latest() { # service|all
     say "$service -> $image"
   done
 
+  if [ "$requested" = all ]; then
+    # These stateful and messaging containers are not published application
+    # images. Start them first so first-time migrations can resolve their
+    # Compose DNS names. `up` is non-destructive and keeps named volumes.
+    say "Starting databases and message broker"
+    compose up -d --no-build --wait "--wait-timeout=$HEALTH_TIMEOUT" \
+      identity-db task-db notification-db broker \
+      || die "could not start databases and broker; inspect docker compose logs"
+    say "Initializing broker topology"
+    compose run --rm --no-deps broker-init \
+      || die "broker initialization failed; inspect docker compose logs broker-init"
+  fi
   # Each digest deployment gets its own lock scope and existing rollback path.
   for index in "${!services[@]}"; do
     bash "$SCRIPT_PATH" deploy "${services[$index]}" "${images[$index]}" || return $?
