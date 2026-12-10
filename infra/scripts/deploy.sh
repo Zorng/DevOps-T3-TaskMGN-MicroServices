@@ -324,7 +324,6 @@ cmd_latest() { # service|all
     compose run --rm --no-deps broker-init \
       || die "broker initialization failed; inspect docker compose logs broker-init"
   fi
-
   # Each digest deployment gets its own lock scope and existing rollback path.
   for index in "${!services[@]}"; do
     bash "$SCRIPT_PATH" deploy "${services[$index]}" "${images[$index]}" || return $?
