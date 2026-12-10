@@ -204,6 +204,19 @@ wait_healthy() { # service
   return 1
 }
 
+service_containers_match() { # service expected-image; all target containers must be running on the image
+  local service=$1 expected_image=$2 target container status running_image
+  service_config "$service"
+  for target in $TARGETS; do
+    container=$(compose ps -q "$target" 2>/dev/null | head -n 1)
+    [ -n "$container" ] || return 1
+    status=$(docker inspect --format '{{.State.Status}}' "$container" 2>/dev/null || true)
+    running_image=$(docker inspect --format '{{.Config.Image}}' "$container" 2>/dev/null || true)
+    [ "$status" = running ] && [ "$running_image" = "$expected_image" ] || return 1
+  done
+  return 0
+}
+
 # --- Apply an image to one service ---------------------------------------------
 apply_image() { # service image
   service_config "$1"
@@ -235,7 +248,7 @@ cmd_deploy() { # service image
 
   current=$(get_pin "$VAR")
   previous_ref=${current:-$DEFAULT}
-  if [ "$current" = "$image" ]; then
+  if [ "$current" = "$image" ] && service_containers_match "$service" "$image"; then
     say "$service already runs this image; checking health only."
     wait_healthy "$service" && { say "OK: $service is healthy."; return 0; }
     die "$service runs the recorded image but is not healthy"
