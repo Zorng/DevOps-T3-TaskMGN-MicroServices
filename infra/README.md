@@ -150,16 +150,36 @@ Each prints `PASS`/`FAIL` per check and exits 0 only if everything passed. They 
 
 ```bash
 bash infra/scripts/deploy.sh deploy gateway ghcr.io/<owner>/<repo>/gateway@sha256:<digest>
+bash infra/scripts/deploy.sh config init  # infer and save ghcr.io/owner/repository from origin
+bash infra/scripts/deploy.sh latest all   # resolve the configured tag to digests, then deploy
 bash infra/scripts/deploy.sh status      # recorded, previous and running image per service
 bash infra/scripts/deploy.sh rollback gateway
 bash infra/scripts/deploy.sh start       # start or refresh everything from the recorded images
 ```
 
-Services: `gateway`, `identity-workspace`, `task`.
+`config init` stores the inferred image namespace and the default lookup tag (`main`) in
+`infra/.deploy/registry.env`, which is ignored by Git. Run it once on each deployment host.
+Use `config show` to inspect it or `config tag <tag>` to change the lookup tag. The latest
+command supports `gateway`, `identity-workspace`, `task`, `notification`, or `all`.
+
+```bash
+bash infra/scripts/deploy.sh latest task
+bash infra/scripts/deploy.sh latest all
+```
+
+`latest` resolves the configured mutable tag through GHCR, then passes the resulting
+immutable digest through the regular pull, health-check and rollback flow. The exact
+digest remains recorded in `infra/.deploy/images.env`. GHCR authentication is still
+required for private packages. With `all`, every image digest is resolved before any
+service is changed, then services are deployed in dependency order. Since each service's
+`main` tag advances independently, those images can come from different commits; use
+matching `sha-<commit>` tags (or a release manifest) when a coordinated release is needed.
+
+Services: `gateway`, `identity-workspace`, `task`, `notification`.
 
 What it guarantees:
 
-- **Immutable images only.** A tag such as `:main` is refused; the reference must end in `@sha256:<64 hex digits>`. An image that cannot be pulled changes nothing.
+- **Immutable deployment refs.** `deploy` refuses a mutable tag; its reference must end in `@sha256:<64 hex digits>`. `latest` resolves the configured tag to that immutable digest before deployment. An image that cannot be pulled changes nothing.
 - **One service at a time.** Only that service's containers are replaced. The other services, both databases and the broker keep running and keep their data.
 - **Health gate and automatic rollback.** After the swap the service must become healthy (gateway answers and still reaches Identity; Identity and Task report `/health/ready` 200). If not, the previous image is restored and the command exits non-zero (`1` = rolled back, `2` = nothing changed or the rollback itself failed and needs a person).
 - **Traceable.** The recorded and previous image of each service, and a log of every deployment and rollback, are kept in `infra/.deploy/` (ignored by Git).

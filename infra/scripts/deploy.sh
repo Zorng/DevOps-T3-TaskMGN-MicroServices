@@ -3,6 +3,8 @@
 #
 # Run from the repository root on the machine that runs the stack:
 #   bash infra/scripts/deploy.sh deploy <service> <image@sha256:digest>
+#   bash infra/scripts/deploy.sh config init
+#   bash infra/scripts/deploy.sh latest <service|all>
 #   bash infra/scripts/deploy.sh rollback <service>
 #   bash infra/scripts/deploy.sh start      # start/refresh everything from the recorded images
 #   bash infra/scripts/deploy.sh status     # show what each service is running
@@ -21,15 +23,18 @@
 # migrated schema (see "Deploying a tested image" in infra/README.md).
 # Notification's migration job also runs before Notification is replaced.
 #
-# Settings (environment): DEPLOY_STATE_DIR (default infra/.deploy),
-# HEALTH_TIMEOUT seconds (default 120). Works with the macOS default bash (3.2).
+# Latest-image config is stored in infra/.deploy/registry.env (ignored by Git).
+# It points at the mutable tag used to discover a release; the resolved digest is
+# still what gets pulled, health-checked and recorded. Works with Bash 3.2.
 set -u -o pipefail
 
+SCRIPT_PATH="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
 cd "$(dirname "$0")/../.." || exit 2
 
 STATE_DIR=${DEPLOY_STATE_DIR:-infra/.deploy}
 PINS="$STATE_DIR/images.env"
 HISTORY="$STATE_DIR/history.log"
+REGISTRY_CONFIG="$STATE_DIR/registry.env"
 ENV_FILE=infra/.env
 HEALTH_TIMEOUT=${HEALTH_TIMEOUT:-120}
 LOCK="$STATE_DIR/lock"
@@ -86,6 +91,78 @@ service_config() {
       TARGETS="notification"; MIGRATE=notification-migrate ;;
     *) die "unknown service '$1' (use gateway, identity-workspace, task or notification)" ;;
   esac
+}
+
+write_registry_config() { # namespace tag
+  local namespace=$1 tag=$2
+  umask 077
+  {
+    printf 'IMAGE_NAMESPACE=%s\n' "$namespace"
+    printf 'IMAGE_TAG=%s\n' "$tag"
+  } > "$REGISTRY_CONFIG" || die "could not write $REGISTRY_CONFIG"
+}
+
+load_registry_config() {
+  [ -f "$REGISTRY_CONFIG" ] || die "registry config is missing. Run: bash infra/scripts/deploy.sh config init"
+  IMAGE_NAMESPACE=$(sed -n 's/^IMAGE_NAMESPACE=//p' "$REGISTRY_CONFIG" | tail -n 1)
+  IMAGE_TAG=$(sed -n 's/^IMAGE_TAG=//p' "$REGISTRY_CONFIG" | tail -n 1)
+  [[ "$IMAGE_NAMESPACE" =~ ^ghcr\.io/[a-z0-9][a-z0-9-]*/[a-z0-9][a-z0-9._-]*$ ]] \
+    || die "invalid IMAGE_NAMESPACE in $REGISTRY_CONFIG (expected ghcr.io/owner/repository)"
+  [[ "$IMAGE_TAG" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]] \
+    || die "invalid IMAGE_TAG in $REGISTRY_CONFIG"
+}
+
+cmd_config() {
+  local action=${1:-} remote repository owner name tag
+  case "$action" in
+    init)
+      [ ! -f "$REGISTRY_CONFIG" ] || die "config already exists at $REGISTRY_CONFIG; edit it or use 'config show'"
+      remote=$(git remote get-url origin 2>/dev/null) || die "could not read the origin Git remote"
+      case "$remote" in
+        https://github.com/*) repository=${remote#https://github.com/} ;;
+        git@github.com:*) repository=${remote#git@github.com:} ;;
+        ssh://git@github.com/*) repository=${remote#ssh://git@github.com/} ;;
+        *) die "origin must be a GitHub HTTPS or SSH URL to infer the GHCR namespace" ;;
+      esac
+      repository=${repository%.git}
+      owner=${repository%%/*}
+      name=${repository#*/}
+      [ -n "$owner" ] && [ -n "$name" ] && [ "$name" != "$repository" ] \
+        || die "origin URL must include a GitHub owner and repository"
+      case "$name" in */*) die "origin URL must identify one repository, not a nested path" ;; esac
+      repository=$(printf '%s' "$repository" | tr '[:upper:]' '[:lower:]')
+      write_registry_config "ghcr.io/$repository" main
+      say "Saved GHCR namespace and lookup tag to $REGISTRY_CONFIG"
+      say "  namespace: ghcr.io/$repository"
+      say "  tag:       main"
+      ;;
+    show)
+      load_registry_config
+      say "GHCR namespace: $IMAGE_NAMESPACE"
+      say "Lookup tag:     $IMAGE_TAG"
+      ;;
+    tag)
+      tag=${2:-}
+      [[ "$tag" =~ ^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$ ]] || die "usage: deploy.sh config tag <tag>"
+      load_registry_config
+      write_registry_config "$IMAGE_NAMESPACE" "$tag"
+      say "Lookup tag saved as '$tag' in $REGISTRY_CONFIG"
+      ;;
+    *) die "usage: deploy.sh config {init|show|tag <tag>}" ;;
+  esac
+}
+
+resolve_latest_image() { # service -> immutable image reference on stdout
+  local service=$1 tagged_image inspection digest
+  service_config "$service"
+  tagged_image="$IMAGE_NAMESPACE/$service:$IMAGE_TAG"
+  if ! inspection=$(docker buildx imagetools inspect "$tagged_image" 2>/dev/null); then
+    die "could not inspect $tagged_image; check GHCR login and confirm the image tag exists"
+  fi
+  digest=$(printf '%s\n' "$inspection" | awk '$1 == "Digest:" { print $2; exit }')
+  [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] \
+    || die "registry did not return a valid manifest digest for $tagged_image"
+  printf '%s/%s@%s\n' "$IMAGE_NAMESPACE" "$service" "$digest"
 }
 
 # --- Health ---------------------------------------------------------------------
@@ -212,6 +289,35 @@ cmd_rollback() { # service
   die "rollback of $service failed; see: docker compose -f infra/compose.yaml logs $service"
 }
 
+cmd_latest() { # service|all
+  local requested service image index
+  local -a services images
+  requested=${1:-}
+  [ -n "$requested" ] || die "usage: deploy.sh latest <gateway|identity-workspace|task|notification|all>"
+  load_registry_config
+
+  if [ "$requested" = all ]; then
+    # Resolve every reference before changing any service. This catches missing
+    # tags up front and keeps the rollout tied to the same configured lookup tag.
+    services=(identity-workspace task notification gateway)
+  else
+    service_config "$requested"
+    services=("$requested")
+  fi
+
+  images=()
+  for service in "${services[@]}"; do
+    image=$(resolve_latest_image "$service")
+    images+=("$image")
+    say "$service -> $image"
+  done
+
+  # Each digest deployment gets its own lock scope and existing rollback path.
+  for index in "${!services[@]}"; do
+    bash "$SCRIPT_PATH" deploy "${services[$index]}" "${images[$index]}" || return $?
+  done
+}
+
 cmd_start() {
   take_lock
   say "Starting the stack from the recorded images (no build)"
@@ -235,6 +341,8 @@ cmd_status() {
 
 case "${1:-}" in
   deploy) shift; cmd_deploy "${1:-}" "${2:-}" ;;
+  config) shift; cmd_config "$@" ;;
+  latest) shift; cmd_latest "${1:-}" ;;
   rollback) shift; cmd_rollback "${1:-}" ;;
   start) cmd_start ;;
   status) cmd_status ;;
